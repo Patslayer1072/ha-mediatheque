@@ -126,7 +126,7 @@
         },
         "prepare": {
           "name": "Appareils à allumer",
-          "description": "Cases du script de préparation, par ex. {\"tv\": true, \"ampli\": false}. Par défaut : tout."
+          "description": "Cases du script de préparation, par ex. `tv: true, ampli: false`. Par défaut : tout."
         }
       }
     }

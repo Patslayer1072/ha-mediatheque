@@ -126,7 +126,7 @@
         },
         "prepare": {
           "name": "Devices to turn on",
-          "description": "Boolean fields of the preparation script, e.g. {\"tv\": true, \"amp\": false}. Default: all."
+          "description": "Boolean fields of the preparation script, e.g. `tv: true, amp: false`. Default: all."
         }
       }
     }

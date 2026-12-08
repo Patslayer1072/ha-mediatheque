@@ -5,6 +5,10 @@
     "kodi",
     "script"
   ],
+  "categories": [
+    "media_entertainment.tv_streaming",
+    "computers_network.nas_servers"
+  ],
   "codeowners": [
     "@Patslayer1072"
   ],
