@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256">
+  <g>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B6CF9"/>
+      <stop offset="1" stop-color="#8E3FD6"/>
+    </linearGradient>
+    <linearGradient id="c1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFB547"/>
+      <stop offset="1" stop-color="#FF7A45"/>
+    </linearGradient>
+    <linearGradient id="c2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3DD6C6"/>
+      <stop offset="1" stop-color="#1E9E9A"/>
+    </linearGradient>
+    <linearGradient id="c3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9E6FF"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1B0F4A" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <!-- back poster (music / album) -->
+  <g filter="url(#sh)" transform="rotate(-14 128 140)">
+    <rect x="52" y="62" width="88" height="126" rx="12" fill="url(#c2)"/>
+    <circle cx="96" cy="118" r="26" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="6"/>
+    <circle cx="96" cy="118" r="6" fill="#fff" fill-opacity=".85"/>
+  </g>
+  <!-- middle poster (series) -->
+  <g filter="url(#sh)" transform="rotate(12 128 140)">
+    <rect x="116" y="58" width="88" height="126" rx="12" fill="url(#c1)"/>
+    <rect x="130" y="76" width="60" height="38" rx="6" fill="#fff" fill-opacity=".9"/>
+    <rect x="130" y="124" width="60" height="7" rx="3.5" fill="#fff" fill-opacity=".8"/>
+    <rect x="130" y="138" width="42" height="7" rx="3.5" fill="#fff" fill-opacity=".8"/>
+  </g>
+  <!-- front poster (film) -->
+  <g filter="url(#sh)">
+    <rect x="80" y="76" width="96" height="138" rx="13" fill="url(#c3)"/>
+    <g fill="#8E3FD6" fill-opacity=".22">
+      <rect x="88" y="86" width="9" height="12" rx="2"/><rect x="88" y="106" width="9" height="12" rx="2"/>
+      <rect x="88" y="126" width="9" height="12" rx="2"/><rect x="88" y="146" width="9" height="12" rx="2"/>
+      <rect x="88" y="166" width="9" height="12" rx="2"/><rect x="88" y="186" width="9" height="12" rx="2"/>
+      <rect x="159" y="86" width="9" height="12" rx="2"/><rect x="159" y="106" width="9" height="12" rx="2"/>
+      <rect x="159" y="126" width="9" height="12" rx="2"/><rect x="159" y="146" width="9" height="12" rx="2"/>
+      <rect x="159" y="166" width="9" height="12" rx="2"/><rect x="159" y="186" width="9" height="12" rx="2"/>
+    </g>
+    <circle cx="128" cy="145" r="25" fill="url(#bg)"/>
+    <path d="M120 132 L142 145 L120 158 Z" fill="#fff"/>
+  </g>
+</g>
+  <text x="282" y="140" font-family="Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="84" font-weight="700" fill="#2B2D42" letter-spacing="-1">Médiathèque</text>
+  <text x="286" y="192" font-family="Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="31" font-weight="500" fill="#6B6F80" letter-spacing="5">FILMS · SÉRIES · MUSIQUE</text>
+</svg>

@@ -1,0 +1,57 @@
+# Changelog
+
+## 1.11.3 – 2026-12
+- Kodi repository: the web page of the repository lists `addons.xml` and `addons.xml.md5`. Kodi
+  caches the listing of a browsed source and refused to open files missing from it (« Could not
+  connect to repository »).
+- Playback: a film moved on the NAS is no longer played from its old path. When no entry of the
+  Kodi library is in the right folder, the file is played from the box's sources; watched /
+  unwatched / reset keep using the first library entry.
+
+## 1.11.2 – 2026-12
+- Kodi repository: the repository zip is served as a file with byte-range support. Kodi reads
+  zips over HTTP by ranges and crashed when installing `repository.mediatheque` from the source.
+
+## 1.11.1 – 2026-12
+- Panel: the grid / list button now also works on the home page (latest additions per category).
+
+## 1.11.0 – 2026-12
+- Kodi boxes: pairing with a 6-digit code approved in the options (« Pair a Kodi box »), one key per
+  box (header `X-Mediatheque-Key`, stored hashed), « Paired Kodi boxes » to revoke access. The
+  long-lived token still works.
+- Kodi repository served by Home Assistant (`/api/mediatheque/repo/`): the add-on and the skin ship in
+  the integration and the boxes update themselves.
+- Kodi API: `categories` filter (a box can be limited to some categories), `next` (episode after the
+  one playing, for « Up Next »), item details with the « To watch » lists holding it and the trailer.
+- Options are now a menu: library settings, pair a Kodi box, paired Kodi boxes.
+
+## 1.10.0 – 2026-12
+- HTTP API for the Kodi add-on « Médiathèque » (`plugin.video.mediatheque`), protected by a
+  Home Assistant long-lived access token: `/api/mediatheque/kodi/info`, `items` (filters, search,
+  sorts, paging, watch lists), `continue`, `item/<id>`, `people`, `collections`, `genres`,
+  `watchlist` (GET/POST).
+
+## 1.9.0 – 2026-12
+- Home page: the latest additions, one row of posters per category, with “See all” (category sorted by date added).
+
+## 1.8.0 – 2026-11
+- French **and English** everywhere (panel, card, options, messages), following the Home Assistant language.
+- The catalogue index is kept in `.cache` (left out of Home Assistant OS backups); new option to keep it in backups.
+- New option: category order. No more built-in folder names – categories are fully configurable.
+- Preparation scripts can be named `script.mediatheque_before_<player>` (or `…_avant_…`).
+- Audio and subtitle languages use the browser's language names.
+
+## 1.7.x
+- Reset / mark as watched / unwatched from the panel (written to Kodi's library).
+- Check boxes for the devices of the preparation script.
+- Search by actor, director and genre; length filter; random pick with criteria.
+
+## 1.6.0
+- Watched / in progress from Kodi, “Continue watching”, next episode, sagas,
+  filmographies, maintenance page.
+
+## 1.5.0
+- “To watch” lists per user, playback on Kodi with a preparation script.
+
+## 1.0.0
+- First version: catalogue, posters, seasons, search, sidebar panel and card.

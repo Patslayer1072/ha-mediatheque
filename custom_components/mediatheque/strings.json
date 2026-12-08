@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NAS media library",
+        "description": "Pick the NAS folder that holds movies, series and music (mount it in Home Assistant as network storage with usage “Media”).",
+        "data": {
+          "path": "Folder"
+        },
+        "data_description": {
+          "path": "For example /media/my-nas"
+        }
+      }
+    },
+    "error": {
+      "not_found": "This folder does not exist or is not reachable."
+    },
+    "abort": {
+      "already_configured": "This folder is already configured.",
+      "single_instance_allowed": "The media library is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Médiathèque",
+        "menu_options": {
+          "settings": "Library settings",
+          "kodi_pair": "Pair a Kodi box",
+          "kodi_boxes": "Paired Kodi boxes"
+        }
+      },
+      "settings": {
+        "title": "Media library options",
+        "data": {
+          "excluded": "Folders to skip",
+          "sidebar": "Show the library in the sidebar",
+          "network_path": "Network path of the folder",
+          "players": "Kodi players for “Play on…”",
+          "default_player": "Default player",
+          "watch_users": "Users with a “To watch” list",
+          "category_order": "Category order",
+          "backup_index": "Include the index in backups"
+        },
+        "data_description": {
+          "excluded": "Folders (or sub folders, e.g. Musique/Archives) not to index.",
+          "network_path": "Used to show each item's location on the NAS (e.g. `\\\\MY-NAS\\media` or `M:`).",
+          "players": "Before playing, the room script runs if it exists, e.g. `script.mediatheque_before_kodi_living_room` for `media_player.kodi_living_room` (TV, amp, box…). `script.mediatheque_avant_…` works too.",
+          "default_player": "Room used by default for “Play” (each device can pick another one).",
+          "watch_users": "Lists offered in the “List of…” picker. None checked = all users. The logged-in person always keeps their own list.",
+          "category_order": "Category names separated by commas, in the order of the filters (e.g. Movies, TV shows, Kids, Music). Empty = movies and TV shows first, music last.",
+          "backup_index": "Off (recommended): the index, which can weigh tens of MB, is kept in .cache, which Home Assistant OS leaves out of backups. After a restore the library is simply rescanned. Watch lists and the watched / in-progress state are always backed up."
+        },
+        "description": "Category: groups the items of a top-level folder under one filter (e.g. “Kids”). “Automatic” = Movies, TV shows or Music, by type."
+      },
+      "kodi_pair": {
+        "title": "Pair a Kodi box",
+        "description": "On the box: Médiathèque add-on → Settings → “Pair with Home Assistant”. Enter here the 6-digit code shown on screen.\n\nWaiting requests:\n{pending}",
+        "data": {
+          "code": "Code shown on the box",
+          "user": "Default “To watch” list of the box"
+        },
+        "data_description": {
+          "user": "Empty = the Home Assistant owner. Can be changed later on the box."
+        }
+      },
+      "kodi_boxes": {
+        "title": "Paired Kodi boxes",
+        "description": "{count} paired box(es). Tick the ones that must lose access to the library (they will have to be paired again).",
+        "data": {
+          "revoke": "Revoke access"
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Unknown or expired code: start the pairing again on the box."
+    },
+    "abort": {
+      "kodi_paired": "The box “{name}” is paired: it sets itself up within a few seconds.",
+      "kodi_removed": "{count} box(es) lost access.",
+      "kodi_no_boxes": "No Kodi box is paired yet.",
+      "not_loaded": "The library is not loaded."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "items": {
+        "name": "Items"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Rescan library",
+      "description": "Reads the NAS folder again (all of it or a single folder) to update the catalogue.",
+      "fields": {
+        "path": {
+          "name": "Folder",
+          "description": "Relative path to scan, e.g. “Séries/Breaking Bad” or “Films (A-I)”. Empty = everything."
+        },
+        "full": {
+          "name": "Full",
+          "description": "Re-read every .nfo file instead of only changed ones."
+        }
+      }
+    },
+    "check": {
+      "name": "Look for new media",
+      "description": "Quick check: only re-reads folders changed since last time (runs automatically every 10 minutes)."
+    },
+    "play": {
+      "name": "Play on Kodi",
+      "description": "Prepares the room (script mediatheque_before_…) then plays a film or an episode on Kodi.",
+      "fields": {
+        "item_id": {
+          "name": "Item",
+          "description": "Library item id."
+        },
+        "episode_id": {
+          "name": "Episode",
+          "description": "Episode id (series)."
+        },
+        "player": {
+          "name": "Player",
+          "description": "Kodi player."
+        },
+        "prepare": {
+          "name": "Devices to turn on",
+          "description": "Boolean fields of the preparation script, e.g. {\"tv\": true, \"amp\": false}. Default: all."
+        }
+      }
+    }
+  }
+}

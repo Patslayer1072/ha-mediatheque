@@ -1,0 +1,31 @@
+scan:
+  fields:
+    path:
+      example: "TV Shows/Breaking Bad"
+      selector:
+        text:
+    full:
+      default: false
+      selector:
+        boolean:
+check:
+play:
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+    episode_id:
+      selector:
+        text:
+    player:
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: kodi
+    prepare:
+      required: false
+      example: '{"tv": true, "amp": false, "box": true}'
+      selector:
+        object:

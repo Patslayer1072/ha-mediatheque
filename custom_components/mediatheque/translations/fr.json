@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Médiathèque NAS",
+        "description": "Choisis le dossier du NAS qui contient les films, séries et musiques (le stockage réseau doit être monté dans Home Assistant, utilisation « Média »).",
+        "data": {
+          "path": "Dossier"
+        },
+        "data_description": {
+          "path": "Par exemple /media/my-nas"
+        }
+      }
+    },
+    "error": {
+      "not_found": "Ce dossier n'existe pas ou n'est pas accessible."
+    },
+    "abort": {
+      "already_configured": "Ce dossier est déjà configuré.",
+      "single_instance_allowed": "La médiathèque est déjà configurée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Médiathèque",
+        "menu_options": {
+          "settings": "Réglages de la médiathèque",
+          "kodi_pair": "Associer une box Kodi",
+          "kodi_boxes": "Box Kodi associées"
+        }
+      },
+      "settings": {
+        "title": "Options de la médiathèque",
+        "data": {
+          "excluded": "Dossiers à ignorer",
+          "sidebar": "Afficher « Médiathèque » dans la barre latérale",
+          "network_path": "Chemin réseau du dossier",
+          "players": "Lecteurs Kodi pour « Lire sur… »",
+          "default_player": "Lecteur par défaut",
+          "watch_users": "Utilisateurs des listes « À voir »",
+          "category_order": "Ordre des catégories",
+          "backup_index": "Inclure l'index dans les sauvegardes"
+        },
+        "data_description": {
+          "excluded": "Dossiers (ou sous-dossiers, ex. Musique/Archives) à ne pas indexer.",
+          "network_path": "Utilisé pour afficher le chemin de chaque élément sur le NAS (ex. `\\\\MON-NAS\\media` ou `M:`).",
+          "players": "Avant la lecture, le script de la pièce est lancé s'il existe, ex. `script.mediatheque_avant_kodi_salon` pour `media_player.kodi_salon` (allumer TV, ampli, box…). `script.mediatheque_before_…` fonctionne aussi.",
+          "default_player": "Pièce proposée par défaut pour « Lire » (chaque appareil peut en choisir une autre).",
+          "watch_users": "Listes proposées dans le choix « Liste de… ». Aucun coché = tous les utilisateurs. La personne connectée garde toujours sa propre liste.",
+          "category_order": "Noms des catégories séparés par des virgules, dans l'ordre des filtres (ex. Films, Séries, Enfants, Musique). Vide = Films et Séries d'abord, Musique à la fin.",
+          "backup_index": "Désactivé (recommandé) : l'index, qui peut peser plusieurs dizaines de Mo, est gardé dans .cache, que Home Assistant OS exclut des sauvegardes. Après une restauration, la médiathèque est simplement rescannée. Les listes « À voir » et l'état vu / en cours restent toujours sauvegardés."
+        },
+        "description": "Catégorie : regroupe les éléments d'un dossier de premier niveau sous un filtre (ex. « Enfants »). « Automatique » = Films, Séries ou Musique selon le type."
+      },
+      "kodi_pair": {
+        "title": "Associer une box Kodi",
+        "description": "Sur la box : extension Médiathèque → Réglages → « Associer à Home Assistant ». Saisissez ici le code à 6 chiffres affiché à l'écran.\n\nDemandes en attente :\n{pending}",
+        "data": {
+          "code": "Code affiché sur la box",
+          "user": "Liste « À voir » par défaut de la box"
+        },
+        "data_description": {
+          "user": "Vide = le propriétaire de Home Assistant. Modifiable ensuite sur la box."
+        }
+      },
+      "kodi_boxes": {
+        "title": "Box Kodi associées",
+        "description": "{count} box associée(s). Cochez celles qui ne doivent plus accéder à la Médiathèque (il faudra les associer à nouveau).",
+        "data": {
+          "revoke": "Retirer l'accès"
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Code inconnu ou expiré : relancez l'association sur la box."
+    },
+    "abort": {
+      "kodi_paired": "La box « {name} » est associée : elle se configure toute seule dans quelques secondes.",
+      "kodi_removed": "{count} box ont perdu l'accès.",
+      "kodi_no_boxes": "Aucune box Kodi n'est associée pour le moment.",
+      "not_loaded": "La médiathèque n'est pas chargée."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "items": {
+        "name": "Éléments"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Rescanner la médiathèque",
+      "description": "Relit le dossier du NAS (tout, ou seulement un dossier) pour mettre à jour le catalogue.",
+      "fields": {
+        "path": {
+          "name": "Dossier",
+          "description": "Chemin relatif à scanner, par ex. « Séries/Breaking Bad » ou « Films (A-I) ». Vide = tout."
+        },
+        "full": {
+          "name": "Complet",
+          "description": "Relit tous les fichiers .nfo au lieu de seulement ceux qui ont changé."
+        }
+      }
+    },
+    "check": {
+      "name": "Chercher les nouveautés",
+      "description": "Vérification rapide : ne relit que les dossiers modifiés depuis la dernière fois (fait automatiquement toutes les 10 minutes)."
+    },
+    "play": {
+      "name": "Lire sur Kodi",
+      "description": "Allume la pièce (script mediatheque_avant_…) puis lance un film ou un épisode sur un Kodi.",
+      "fields": {
+        "item_id": {
+          "name": "Élément",
+          "description": "Identifiant de l'élément de la médiathèque."
+        },
+        "episode_id": {
+          "name": "Épisode",
+          "description": "Identifiant de l'épisode (séries)."
+        },
+        "player": {
+          "name": "Lecteur",
+          "description": "Lecteur Kodi."
+        },
+        "prepare": {
+          "name": "Appareils à allumer",
+          "description": "Cases du script de préparation, par ex. {\"tv\": true, \"ampli\": false}. Par défaut : tout."
+        }
+      }
+    }
+  }
+}
