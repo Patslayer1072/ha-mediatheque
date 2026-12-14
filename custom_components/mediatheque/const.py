@@ -4,7 +4,7 @@ from datetime import timedelta
 
 DOMAIN = "mediatheque"
 NAME = "Médiathèque"
-VERSION = "1.11.3"
+VERSION = "1.12.1"
 
 CONF_PATH = "path"
 CONF_EXCLUDED = "excluded"

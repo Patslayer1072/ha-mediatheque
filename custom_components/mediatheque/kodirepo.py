@@ -74,17 +74,30 @@ def _repository_xml(base: str) -> str:
 
 
 class KodiRepository:
-    """Index of the bundled add-on zips (read once, in the executor)."""
+    """Index of the bundled add-on zips (read in the executor, again when the folder changes)."""
 
     def __init__(self, folder: str = REPO_DIR) -> None:
         self.folder = folder
         self._addons: list[_Addon] | None = None
+        self._signature: tuple | None = None
         self._lock = threading.Lock()
+
+    def _folder_signature(self) -> tuple:
+        try:
+            return tuple(
+                (e.name, e.stat().st_size, e.stat().st_mtime_ns)
+                for e in sorted(os.scandir(self.folder), key=lambda e: e.name)
+                if e.name.lower().endswith(".zip")
+            )
+        except OSError:
+            return ()
 
     def addons(self) -> list[_Addon]:
         with self._lock:
-            if self._addons is None:
+            signature = self._folder_signature()
+            if self._addons is None or signature != self._signature:
                 self._addons = self._scan()
+                self._signature = signature
             return self._addons
 
     def _scan(self) -> list[_Addon]:

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.12.1 – 2026-12
+- Kodi: « Random » draw with all the panel's criteria. The `kodi/items` API accepts
+  `runtime_min`, `runtime_max`, `year_min`, `year_max`, `rating_min` and `exclude` (items
+  already drawn are skipped until every match has been shown).
+- Kodi repository: add-on zips are re-read when the folder changes, without restarting
+  Home Assistant.
+- Bundled Kodi add-ons: plugin 1.4.2 (« To watch » rows per person, « New » rows, settings
+  first, home rows loaded at Kodi start-up) and skin 1.2.3 (full « To watch » lists, settings
+  icon opens the add-on settings).
+
 ## 1.11.3 – 2026-12
 - Kodi repository: the web page of the repository lists `addons.xml` and `addons.xml.md5`. Kodi
   caches the listing of a browsed source and refused to open files missing from it (« Could not

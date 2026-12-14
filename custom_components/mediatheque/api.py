@@ -6,7 +6,8 @@ see kodiboxes.py) or a Home Assistant access token (``Authorization: Bearer``).
     GET  /api/mediatheque/kodi/info
     GET  /api/mediatheque/kodi/items?category=&categories=a|b&section=&kind=&genre=
                                      &collection=&person=&q=&field=&unseen=&watchlist=
-                                     &sort=&desc=&offset=&limit=&seed=
+                                     &runtime_min=&runtime_max=&year_min=&year_max=
+                                     &rating_min=&exclude=a|b&sort=&desc=&offset=&limit=&seed=
     GET  /api/mediatheque/kodi/continue?limit=&categories=
     GET  /api/mediatheque/kodi/item/<id>        (+ watchlists, trailer)
     GET  /api/mediatheque/kodi/next?path=        episode playing → next one
@@ -52,6 +53,20 @@ def _int(value: str | None, default: int, low: int = 0, high: int = 100000) -> i
         return max(low, min(high, int(value))) if value not in (None, "") else default
     except ValueError:
         return default
+
+
+def _opt_int(value: str | None) -> int | None:
+    try:
+        return int(value) if value not in (None, "") else None
+    except ValueError:
+        return None
+
+
+def _opt_float(value: str | None) -> float | None:
+    try:
+        return float(value) if value not in (None, "") else None
+    except ValueError:
+        return None
 
 
 def _bool(value: str | None) -> bool | None:
@@ -173,6 +188,12 @@ class MediathequeKodiView(_Base):
                 unseen=bool(_bool(q.get("unseen"))),
                 ids=ids,
                 categories=cats,
+                runtime_min=_opt_int(q.get("runtime_min")),
+                runtime_max=_opt_int(q.get("runtime_max")),
+                year_min=_opt_int(q.get("year_min")),
+                year_max=_opt_int(q.get("year_max")),
+                rating_min=_opt_float(q.get("rating_min")),
+                exclude=_list(q.get("exclude")),
                 sort=sort,
                 descending=_bool(q.get("desc")),
                 offset=_int(q.get("offset"), 0),

@@ -201,6 +201,12 @@ def query(
     unseen: bool = False,
     ids: list[str] | None = None,
     categories: list[str] | None = None,
+    runtime_min: int | None = None,
+    runtime_max: int | None = None,
+    year_min: int | None = None,
+    year_max: int | None = None,
+    rating_min: float | None = None,
+    exclude: list[str] | None = None,
     sort: str = "title",
     descending: bool | None = None,
     offset: int = 0,
@@ -253,6 +259,19 @@ def query(
         nodes = [n for n in nodes if all(w in haystack(n) for w in words)]
     if unseen:
         nodes = [n for n in nodes if not _seen(lib, n)]
+    # criteria of the random draw (same as the panel): duration in minutes, years, rating
+    if runtime_min is not None or runtime_max is not None:
+        lo, hi = runtime_min or 0, runtime_max if runtime_max is not None else 10**9
+        nodes = [n for n in nodes if n.get("runtime") and lo <= int(n["runtime"]) < hi]
+    if year_min is not None or year_max is not None:
+        lo, hi = year_min or 0, year_max if year_max is not None else 10**4
+        nodes = [n for n in nodes if n.get("year") and lo <= int(n["year"]) < hi]
+    if rating_min is not None:
+        nodes = [n for n in nodes if (n.get("rating") or 0) >= rating_min]
+    if exclude:
+        skip = set(exclude)
+        rest = [n for n in nodes if n["id"] not in skip]
+        nodes = rest or nodes  # everything drawn already: start again
 
     if sort == "random":
         rng = random.Random(seed)
