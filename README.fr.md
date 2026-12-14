@@ -47,9 +47,15 @@ l'enregistrement des NFO activé) écrivent déjà à côté des médias (`.nfo`
 
 ### Marketplace (Home Assistant 2026.11+) ou HACS
 
-1. **Paramètres → Marketplace → Ajouter depuis un lien** (ou HACS → ⋮ → Dépôts
-   personnalisés), coller `https://github.com/Patslayer1072/ha-mediatheque`, type *Intégration*.
-2. Installer **Médiathèque**, puis redémarrer Home Assistant.
+[![Open in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Patslayer1072&repository=ha-mediatheque&category=integration)
+
+1. **Paramètres → Marketplace**, rechercher **Médiathèque** (avec HACS : ouvrir HACS et le
+   rechercher), ou utiliser le bouton ci-dessus.
+2. L'installer, puis redémarrer Home Assistant.
+
+S'il n'apparaît pas dans la recherche, ajouter le dépôt soi-même : **Paramètres →
+Marketplace → Ajouter depuis un lien** (ou HACS → ⋮ → Dépôts personnalisés), coller
+`https://github.com/Patslayer1072/ha-mediatheque`, type *Intégration*.
 
 ### À la main
 

@@ -50,9 +50,15 @@ scraper or API key is needed.
 
 ### Marketplace (Home Assistant 2026.11+) or HACS
 
-1. **Settings → Marketplace → Add from link** (or HACS → ⋮ → Custom repositories),
-   paste `https://github.com/Patslayer1072/ha-mediatheque`, type *Integration*.
-2. Install **Médiathèque**, then restart Home Assistant.
+[![Open in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Patslayer1072&repository=ha-mediatheque&category=integration)
+
+1. **Settings → Marketplace**, search for **Médiathèque** (with HACS: open HACS and search
+   for it), or use the button above.
+2. Install it, then restart Home Assistant.
+
+If it does not show up in the search, add the repository yourself: **Settings →
+Marketplace → Add from link** (or HACS → ⋮ → Custom repositories), paste
+`https://github.com/Patslayer1072/ha-mediatheque`, type *Integration*.
 
 ### Manual
 
