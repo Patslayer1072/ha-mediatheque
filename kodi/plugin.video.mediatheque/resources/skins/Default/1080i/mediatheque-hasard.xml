@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Au hasard, avec critères (comme le panneau Home Assistant). Rempli par hasard.py. -->
+<window>
+	<defaultcontrol always="true">21</defaultcontrol>
+	<coordinates>
+		<left>0</left>
+		<top>0</top>
+	</coordinates>
+	<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+	<animation effect="fade" start="100" end="0" time="150">WindowClose</animation>
+	<controls>
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<texture colordiffuse="E6000000">mtf_white.png</texture>
+		</control>
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<aspectratio>scale</aspectratio>
+			<fadetime>400</fadetime>
+			<texture colordiffuse="40FFFFFF" background="true">$INFO[Window.Property(pick_fanart)]</texture>
+			<visible>!String.IsEmpty(Window.Property(has_pick))</visible>
+		</control>
+		<control type="image">
+			<left>180</left>
+			<top>100</top>
+			<width>1560</width>
+			<height>880</height>
+			<texture colordiffuse="F21C1C1C" border="26">mtf_round.png</texture>
+		</control>
+		<control type="label">
+			<left>240</left>
+			<top>130</top>
+			<width>1000</width>
+			<height>60</height>
+			<font>font32_title</font>
+			<textcolor>FFFFFFFF</textcolor>
+			<label>Au hasard</label>
+		</control>
+
+		<!-- critères -->
+		<control type="grouplist" id="100">
+			<left>240</left>
+			<top>210</top>
+			<width>640</width>
+			<height>520</height>
+			<orientation>vertical</orientation>
+			<itemgap>10</itemgap>
+			<onright>21</onright>
+			<ondown>200</ondown>
+			<onup>noop</onup>
+				<control type="button" id="11">
+					<width>640</width>
+					<height>62</height>
+					<textoffsetx>26</textoffsetx>
+					<font>font12</font>
+					<textcolor>FFB0B0B0</textcolor>
+					<focusedcolor>FFFFFFFF</focusedcolor>
+					<texturenofocus colordiffuse="14FFFFFF" border="26">mtf_round.png</texturenofocus>
+					<texturefocus colordiffuse="button_focus" border="26">mtf_round.png</texturefocus>
+					<label2>-</label2>
+				</control>
+				<control type="button" id="12">
+					<width>640</width>
+					<height>62</height>
+					<textoffsetx>26</textoffsetx>
+					<font>font12</font>
+					<textcolor>FFB0B0B0</textcolor>
+					<focusedcolor>FFFFFFFF</focusedcolor>
+					<texturenofocus colordiffuse="14FFFFFF" border="26">mtf_round.png</texturenofocus>
+					<texturefocus colordiffuse="button_focus" border="26">mtf_round.png</texturefocus>
+					<label2>-</label2>
+				</control>
+				<control type="button" id="13">
+					<width>640</width>
+					<height>62</height>
+					<textoffsetx>26</textoffsetx>
+					<font>font12</font>
+					<textcolor>FFB0B0B0</textcolor>
+					<focusedcolor>FFFFFFFF</focusedcolor>
+					<texturenofocus colordiffuse="14FFFFFF" border="26">mtf_round.png</texturenofocus>
+					<texturefocus colordiffuse="button_focus" border="26">mtf_round.png</texturefocus>
+					<label2>-</label2>
+				</control>
+				<control type="button" id="14">
+					<width>640</width>
+					<height>62</height>
+					<textoffsetx>26</textoffsetx>
+					<font>font12</font>
+					<textcolor>FFB0B0B0</textcolor>
+					<focusedcolor>FFFFFFFF</focusedcolor>
+					<texturenofocus colordiffuse="14FFFFFF" border="26">mtf_round.png</texturenofocus>
+					<texturefocus colordiffuse="button_focus" border="26">mtf_round.png</texturefocus>
+					<label2>-</label2>
+				</control>
+				<control type="button" id="15">
+					<width>640</width>
+					<height>62</height>
+					<textoffsetx>26</textoffsetx>
+					<font>font12</font>
+					<textcolor>FFB0B0B0</textcolor>
+					<focusedcolor>FFFFFFFF</focusedcolor>
+					<texturenofocus colordiffuse="14FFFFFF" border="26">mtf_round.png</texturenofocus>
+					<texturefocus colordiffuse="button_focus" border="26">mtf_round.png</texturefocus>
+					<label2>-</label2>
+				</control>
+				<control type="button" id="16">
+					<width>640</width>
+					<height>62</height>
+					<textoffsetx>26</textoffsetx>
+					<font>font12</font>
+					<textcolor>FFB0B0B0</textcolor>
+					<focusedcolor>FFFFFFFF</focusedcolor>
+					<texturenofocus colordiffuse="14FFFFFF" border="26">mtf_round.png</texturenofocus>
+					<texturefocus colordiffuse="button_focus" border="26">mtf_round.png</texturefocus>
+					<label2>-</label2>
+				</control>
+				<control type="button" id="17">
+					<width>640</width>
+					<height>62</height>
+					<textoffsetx>26</textoffsetx>
+					<font>font12</font>
+					<textcolor>FFB0B0B0</textcolor>
+					<focusedcolor>FFFFFFFF</focusedcolor>
+					<texturenofocus colordiffuse="14FFFFFF" border="26">mtf_round.png</texturenofocus>
+					<texturefocus colordiffuse="button_focus" border="26">mtf_round.png</texturefocus>
+					<label2>-</label2>
+				</control>
+		</control>
+		<control type="label">
+			<left>240</left>
+			<top>738</top>
+			<width>640</width>
+			<height>40</height>
+			<font>font13</font>
+			<textcolor>FFB0B0B0</textcolor>
+			<label>$INFO[Window.Property(count)]</label>
+		</control>
+		<control type="grouplist" id="200">
+			<left>240</left>
+			<top>840</top>
+			<width>1440</width>
+			<height>66</height>
+			<orientation>horizontal</orientation>
+			<itemgap>14</itemgap>
+			<onup>100</onup>
+			<ondown>noop</ondown>
+				<control type="button" id="21">
+					<width>auto</width>
+					<height>66</height>
+					<textoffsetx>32</textoffsetx>
+					<font>font13</font>
+					<textcolor>FFE1E1E1</textcolor>
+					<focusedcolor>FFFFFFFF</focusedcolor>
+					<texturenofocus colordiffuse="26FFFFFF" border="26">mtf_round.png</texturenofocus>
+					<texturefocus colordiffuse="button_focus" border="26">mtf_round.png</texturefocus>
+					<label>Tirer au sort</label>
+					<enable>!String.IsEmpty(Window.Property(can_draw))</enable>
+				</control>
+				<control type="button" id="22">
+					<width>auto</width>
+					<height>66</height>
+					<textoffsetx>32</textoffsetx>
+					<font>font13</font>
+					<textcolor>FFE1E1E1</textcolor>
+					<focusedcolor>FFFFFFFF</focusedcolor>
+					<texturenofocus colordiffuse="26FFFFFF" border="26">mtf_round.png</texturenofocus>
+					<texturefocus colordiffuse="button_focus" border="26">mtf_round.png</texturefocus>
+					<label>Ouvrir la fiche</label>
+					<visible>!String.IsEmpty(Window.Property(has_pick))</visible>
+				</control>
+				<control type="button" id="23">
+					<width>auto</width>
+					<height>66</height>
+					<textoffsetx>32</textoffsetx>
+					<font>font13</font>
+					<textcolor>FFE1E1E1</textcolor>
+					<focusedcolor>FFFFFFFF</focusedcolor>
+					<texturenofocus colordiffuse="26FFFFFF" border="26">mtf_round.png</texturenofocus>
+					<texturefocus colordiffuse="button_focus" border="26">mtf_round.png</texturefocus>
+					<label>Fermer</label>
+				</control>
+		</control>
+
+		<!-- résultat -->
+		<control type="group">
+			<left>940</left>
+			<top>210</top>
+			<visible>!String.IsEmpty(Window.Property(has_pick))</visible>
+			<animation effect="fade" start="0" end="100" time="250">Visible</animation>
+			<control type="image">
+				<width>320</width>
+				<height>480</height>
+				<texture colordiffuse="FF2A2A2A" diffuse="mtf_mask.png">mtf_white.png</texture>
+			</control>
+			<control type="image">
+				<width>320</width>
+				<height>480</height>
+				<aspectratio>scale</aspectratio>
+				<fadetime>200</fadetime>
+				<texture diffuse="mtf_mask.png" background="true">$INFO[Window.Property(pick_poster)]</texture>
+			</control>
+			<control type="textbox">
+				<left>350</left>
+				<width>420</width>
+				<height>130</height>
+				<font>font32_title</font>
+				<textcolor>FFFFFFFF</textcolor>
+				<label>$INFO[Window.Property(pick_title)]</label>
+			</control>
+			<control type="label">
+				<left>350</left>
+				<top>140</top>
+				<width>420</width>
+				<height>36</height>
+				<font>font12</font>
+				<textcolor>FFE1E1E1</textcolor>
+				<label>$INFO[Window.Property(pick_info)]</label>
+			</control>
+			<control type="textbox">
+				<left>350</left>
+				<top>182</top>
+				<width>420</width>
+				<height>70</height>
+				<font>font12</font>
+				<textcolor>button_focus</textcolor>
+				<label>$INFO[Window.Property(pick_genres)]</label>
+			</control>
+			<control type="textbox">
+				<left>350</left>
+				<top>256</top>
+				<width>420</width>
+				<height>70</height>
+				<font>font12</font>
+				<textcolor>FF9B9B9B</textcolor>
+				<label>$INFO[Window.Property(pick_people)]</label>
+			</control>
+			<control type="textbox">
+				<left>350</left>
+				<top>334</top>
+				<width>420</width>
+				<height>146</height>
+				<font>font12</font>
+				<textcolor>D9E1E1E1</textcolor>
+				<label>$INFO[Window.Property(pick_plot)]</label>
+			</control>
+		</control>
+		<control type="textbox">
+			<left>940</left>
+			<top>360</top>
+			<width>700</width>
+			<height>160</height>
+			<font>font13</font>
+			<align>center</align>
+			<textcolor>FF9B9B9B</textcolor>
+			<label>Choisissez vos critères à gauche, puis « Tirer au sort ».</label>
+			<visible>String.IsEmpty(Window.Property(has_pick))</visible>
+		</control>
+	</controls>
+</window>

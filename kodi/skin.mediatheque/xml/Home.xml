@@ -1,0 +1,673 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Médiathèque : écran d'accueil (le look du panneau Home Assistant). -->
+<window>
+	<defaultcontrol always="true">2000</defaultcontrol>
+	<backgroundcolor>mt_bg</backgroundcolor>
+	<onload condition="System.HasAddon(plugin.video.mediatheque) + String.IsEmpty(Window(Home).Property(mediatheque.ok))">RunPlugin(plugin://plugin.video.mediatheque/?mode=home_props)</onload>
+	<onload condition="!System.HasAddon(plugin.video.mediatheque)">SetFocus(2101)</onload>
+	<onload condition="System.HasAddon(plugin.video.mediatheque) + !String.IsEmpty(Window(Home).Property(mediatheque.error)) + String.IsEmpty(Window(Home).Property(mediatheque.unpaired))">SetFocus(2102)</onload>
+	<onload condition="System.HasAddon(plugin.video.mediatheque) + !String.IsEmpty(Window(Home).Property(mediatheque.unpaired))">SetFocus(2105)</onload>
+	<controls>
+		<include>DefaultBackground</include>
+		<!-- fond uni -->
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<texture colordiffuse="mt_bg">colors/white.png</texture>
+			<visible>!Player.HasVideo</visible>
+		</control>
+		<!-- fond du titre sélectionné -->
+		<control type="image">
+			<left>480</left>
+			<top>0</top>
+			<width>1440</width>
+			<height>810</height>
+			<aspectratio aligny="top">scale</aspectratio>
+			<fadetime>400</fadetime>
+			<texture background="true">$VAR[MT_FanartVar]</texture>
+			<visible>ControlGroup(2000).HasFocus + !Player.HasVideo</visible>
+			<animation effect="fade" start="0" end="100" time="300">Visible</animation>
+			<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+		</control>
+		<control type="image">
+			<left>480</left>
+			<top>0</top>
+			<width>1440</width>
+			<height>810</height>
+			<texture>mediatheque/hero_scrim.png</texture>
+		</control>
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>482</width>
+			<height>1080</height>
+			<texture colordiffuse="mt_bg">colors/white.png</texture>
+			<visible>!Player.HasVideo</visible>
+		</control>
+		<control type="image">
+			<left>0</left>
+			<top>800</top>
+			<width>1920</width>
+			<height>280</height>
+			<texture colordiffuse="mt_bg">colors/white.png</texture>
+			<visible>!Player.HasVideo</visible>
+		</control>
+
+		<!-- ================= En-tête ================= -->
+		<control type="group">
+			<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
+			<control type="image">
+				<left>60</left>
+				<top>34</top>
+				<width>56</width>
+				<height>56</height>
+				<texture>mediatheque/logo.png</texture>
+			</control>
+			<control type="label">
+				<left>132</left>
+				<top>30</top>
+				<width>260</width>
+				<height>64</height>
+				<aligny>center</aligny>
+				<font>mt_title</font>
+				<textcolor>mt_text</textcolor>
+				<label>Médiathèque</label>
+			</control>
+			<control type="grouplist" id="9000">
+				<left>390</left>
+				<top>34</top>
+				<width>1196</width>
+				<height>56</height>
+				<orientation>horizontal</orientation>
+				<itemgap>10</itemgap>
+				<scrolltime tween="quadratic" easing="out">200</scrolltime>
+				<onleft>noop</onleft>
+				<onright>9101</onright>
+				<onup>noop</onup>
+				<ondown condition="String.IsEmpty(Window(Home).Property(mediatheque.error)) + System.HasAddon(plugin.video.mediatheque)">2000</ondown>
+				<ondown condition="!System.HasAddon(plugin.video.mediatheque)">2101</ondown>
+				<ondown condition="System.HasAddon(plugin.video.mediatheque) + !String.IsEmpty(Window(Home).Property(mediatheque.error)) + String.IsEmpty(Window(Home).Property(mediatheque.unpaired))">2102</ondown>
+				<ondown condition="System.HasAddon(plugin.video.mediatheque) + !String.IsEmpty(Window(Home).Property(mediatheque.unpaired))">2105</ondown>
+					<include content="MT_Chip">
+						<param name="id" value="9001"/>
+						<param name="label" value="Continuer"/>
+						<param name="onclick" value="ActivateWindow(Videos,&quot;plugin://plugin.video.mediatheque/?mode=continue&quot;,return)"/>
+					</include>
+					<include content="MT_Chip">
+						<param name="id" value="9002"/>
+						<param name="label" value="Nouveautés"/>
+						<param name="onclick" value="ActivateWindow(Videos,&quot;plugin://plugin.video.mediatheque/?mode=new&quot;,return)"/>
+					</include>
+					<include content="MT_Chip">
+						<param name="id" value="9003"/>
+						<param name="label" value="À voir"/>
+						<param name="onclick" value="ActivateWindow(Videos,&quot;plugin://plugin.video.mediatheque/?mode=watchlists&quot;,return)"/>
+					</include>
+					<include content="MT_Chip">
+						<param name="id" value="9004"/>
+						<param name="label" value="Au hasard"/>
+						<param name="onclick" value="RunPlugin(plugin://plugin.video.mediatheque/?mode=random_dialog)"/>
+					</include>
+					<include content="MT_Chip">
+						<param name="id" value="9005"/>
+						<param name="label" value="Catégories"/>
+						<param name="onclick" value="ActivateWindow(Videos,&quot;plugin://plugin.video.mediatheque/?mode=categories&quot;,return)"/>
+					</include>
+					<include content="MT_Chip">
+						<param name="id" value="9006"/>
+						<param name="label" value="Sagas"/>
+						<param name="onclick" value="ActivateWindow(Videos,&quot;plugin://plugin.video.mediatheque/?mode=collections&quot;,return)"/>
+					</include>
+					<include content="MT_Chip">
+						<param name="id" value="9007"/>
+						<param name="label" value="Filmographies"/>
+						<param name="onclick" value="ActivateWindow(Videos,&quot;plugin://plugin.video.mediatheque/?mode=people_menu&quot;,return)"/>
+					</include>
+			</control>
+			<include content="MT_IconButton">
+				<param name="id" value="9101"/>
+				<param name="right" value="258"/>
+				<param name="icon" value="ic_search"/>
+				<param name="onclick" value="ActivateWindow(Videos,&quot;plugin://plugin.video.mediatheque/?mode=search_menu&quot;,return)"/>
+				<param name="onleft" value="9000"/>
+				<param name="onright" value="9102"/>
+			</include>
+			<include content="MT_IconButton">
+				<param name="id" value="9102"/>
+				<param name="right" value="192"/>
+				<param name="icon" value="ic_star"/>
+				<param name="onclick" value="ActivateWindow(favouritesbrowser)"/>
+				<param name="onleft" value="9101"/>
+				<param name="onright" value="9104"/>
+			</include>
+			<include content="MT_IconButton">
+				<param name="id" value="9104"/>
+				<param name="right" value="126"/>
+				<param name="icon" value="ic_settings"/>
+				<param name="onclick" value="Addon.OpenSettings(plugin.video.mediatheque)"/>
+				<param name="onleft" value="9102"/>
+				<param name="onright" value="9105"/>
+			</include>
+			<include content="MT_IconButton">
+				<param name="id" value="9105"/>
+				<param name="right" value="60"/>
+				<param name="icon" value="ic_power"/>
+				<param name="onclick" value="ActivateWindow(ShutdownMenu)"/>
+				<param name="onleft" value="9104"/>
+				<param name="onright" value="noop"/>
+			</include>
+			<!-- infobulle des icônes -->
+			<control type="label">
+				<right>60</right>
+				<top>96</top>
+				<width>400</width>
+				<height>34</height>
+				<align>right</align>
+				<font>font12</font>
+				<textcolor>mt_text2</textcolor>
+				<label>$VAR[MT_IconHintVar]</label>
+			</control>
+		</control>
+
+		<!-- ================= Héros : titre sélectionné ================= -->
+		<control type="grouplist">
+			<left>80</left>
+			<top>124</top>
+			<width>1150</width>
+			<height>420</height>
+			<orientation>vertical</orientation>
+			<itemgap>8</itemgap>
+			<visible>ControlGroup(2000).HasFocus</visible>
+			<animation effect="fade" start="0" end="100" time="250">Visible</animation>
+			<control type="group">
+				<width>1150</width>
+				<height>140</height>
+				<control type="image">
+					<width>640</width>
+					<height>140</height>
+					<aspectratio align="left" aligny="bottom">keep</aspectratio>
+					<fadetime>200</fadetime>
+					<texture background="true">$VAR[MT_LogoVar]</texture>
+				</control>
+				<control type="label">
+					<width>1150</width>
+					<height>140</height>
+					<aligny>bottom</aligny>
+					<font>mt_hero</font>
+					<textcolor>FFFFFFFF</textcolor>
+					<shadowcolor>66000000</shadowcolor>
+					<label>$VAR[MT_TitleVar]</label>
+					<visible>String.IsEmpty(ListItem.Art(clearlogo)) + String.IsEmpty(ListItem.Art(tvshow.clearlogo))</visible>
+				</control>
+			</control>
+			<control type="label">
+				<width>1150</width>
+				<height>50</height>
+				<font>mt_title</font>
+				<textcolor>FFFFFFFF</textcolor>
+				<label>$VAR[MT_HeroSubVar]</label>
+				<visible>String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,tvshow)</visible>
+			</control>
+			<control type="label">
+				<width>1150</width>
+				<height>40</height>
+				<font>mt_meta</font>
+				<textcolor>mt_text</textcolor>
+				<label>$VAR[MT_MetaVar]</label>
+			</control>
+			<control type="grouplist">
+				<width>1150</width>
+				<height>38</height>
+				<orientation>horizontal</orientation>
+				<itemgap>8</itemgap>
+				<visible>!String.IsEmpty(ListItem.VideoResolution) | !String.IsEmpty(ListItem.AudioCodec) | ListItem.IsResumable</visible>
+				<include content="MT_HeroBadge">
+					<param name="texture" value="q_4k"/>
+					<param name="color" value="FF2B1D00"/>
+					<param name="label" value="$VAR[MT_ResVar]"/>
+					<param name="visible" value="$EXP[MT_IsUhd]"/>
+				</include>
+				<include content="MT_HeroBadge">
+					<param name="texture" value="q_hd"/>
+					<param name="color" value="FF1F2430"/>
+					<param name="label" value="$VAR[MT_ResVar]"/>
+					<param name="visible" value="!String.IsEmpty(ListItem.VideoResolution) + ![$EXP[MT_IsUhd]]"/>
+				</include>
+				<include content="MT_HeroBadge">
+					<param name="texture" value="q_hdr"/>
+					<param name="color" value="FFFFFFFF"/>
+					<param name="label" value="$INFO[ListItem.HdrType]"/>
+					<param name="visible" value="$EXP[MT_IsHDR]"/>
+				</include>
+				<include content="MT_HeroBadge">
+					<param name="texture" value="q_dv"/>
+					<param name="color" value="FFFFFFFF"/>
+					<param name="label" value="Dolby Vision"/>
+					<param name="visible" value="$EXP[MT_IsDV]"/>
+				</include>
+				<include content="MT_HeroBadge">
+					<param name="texture" value="q_dts"/>
+					<param name="color" value="FFFFB03A"/>
+					<param name="label" value="$VAR[MT_AudioVar]$VAR[MT_ChannelsVar]"/>
+					<param name="visible" value="!String.IsEmpty(ListItem.AudioCodec)"/>
+				</include>
+				<include content="MT_HeroBadge">
+					<param name="texture" value="q_atmos"/>
+					<param name="color" value="FF7FD3FF"/>
+					<param name="label" value="Reprendre  ·  $INFO[ListItem.PercentPlayed,, %]"/>
+					<param name="visible" value="ListItem.IsResumable"/>
+				</include>
+			</control>
+			<control type="textbox">
+				<width>1080</width>
+				<height>72</height>
+				<font>mt_body</font>
+				<textcolor>E6E1E1E1</textcolor>
+				<label>$INFO[ListItem.Plot]</label>
+			</control>
+		</control>
+
+		<!-- ================= Héros : accueil ================= -->
+		<control type="group">
+			<left>80</left>
+			<top>190</top>
+			<visible>!ControlGroup(2000).HasFocus</visible>
+			<animation effect="fade" start="0" end="100" time="250">Visible</animation>
+			<!-- phrase d'accueil : écrite par l'extension (Classique, Citations, Rigolo, Mélange) -->
+			<control type="label">
+				<width>1760</width>
+				<height>90</height>
+				<font>mt_hero</font>
+				<textcolor>mt_text</textcolor>
+				<label>$INFO[Window(Home).Property(mediatheque.greet.title)]</label>
+				<visible>!String.IsEmpty(Window(Home).Property(mediatheque.greet.title))</visible>
+			</control>
+			<control type="label">
+				<width>1200</width>
+				<height>90</height>
+				<font>mt_hero</font>
+				<textcolor>mt_text</textcolor>
+				<label>$VAR[MT_HelloVar]$INFO[Window(Home).Property(mediatheque.user), ]</label>
+				<visible>String.IsEmpty(Window(Home).Property(mediatheque.greet.title))</visible>
+			</control>
+			<control type="group">
+				<visible>!String.IsEmpty(Window(Home).Property(mediatheque.greet.line))</visible>
+				<control type="label">
+					<top>100</top>
+					<width>1760</width>
+					<height>50</height>
+					<font>mt_title</font>
+					<textcolor>mt_text</textcolor>
+					<scroll>true</scroll>
+					<label>$INFO[Window(Home).Property(mediatheque.greet.line)]</label>
+				</control>
+				<control type="label">
+					<top>152</top>
+					<width>1760</width>
+					<height>40</height>
+					<font>mt_meta</font>
+					<textcolor>mt_accent</textcolor>
+					<label>$INFO[Window(Home).Property(mediatheque.greet.author),— ,]</label>
+				</control>
+				<control type="label">
+					<top>205</top>
+					<width>1760</width>
+					<height>44</height>
+					<font>mt_meta</font>
+					<textcolor>mt_text2</textcolor>
+					<label>$INFO[System.Date(DDDD d MMMM)]  ·  $INFO[System.Time]</label>
+				</control>
+				<control type="label">
+					<top>252</top>
+					<width>1760</width>
+					<height>44</height>
+					<font>mt_meta</font>
+					<textcolor>mt_text2</textcolor>
+					<label>$INFO[Window(Home).Property(mediatheque.summary)]</label>
+				</control>
+			</control>
+			<control type="group">
+				<visible>String.IsEmpty(Window(Home).Property(mediatheque.greet.line))</visible>
+				<control type="label">
+					<top>100</top>
+					<width>1200</width>
+					<height>50</height>
+					<font>mt_title</font>
+					<textcolor>mt_text2</textcolor>
+					<label>$INFO[System.Date(DDDD d MMMM)]  ·  $INFO[System.Time]</label>
+				</control>
+				<control type="label">
+					<top>170</top>
+					<width>1200</width>
+					<height>44</height>
+					<font>mt_meta</font>
+					<textcolor>mt_text2</textcolor>
+					<label>$INFO[Window(Home).Property(mediatheque.summary)]</label>
+				</control>
+			</control>
+		</control>
+
+		<!-- ================= Rangées ================= -->
+		<control type="grouplist" id="2000">
+			<left>0</left>
+			<top>560</top>
+			<width>1920</width>
+			<height>520</height>
+			<orientation>vertical</orientation>
+			<itemgap>0</itemgap>
+			<scrolltime tween="cubic" easing="out">320</scrolltime>
+			<onup>9000</onup>
+			<pagecontrol>2099</pagecontrol>
+			<visible>String.IsEmpty(Window(Home).Property(mediatheque.error)) + System.HasAddon(plugin.video.mediatheque)</visible>
+					<include content="MT_Row">
+						<param name="list_id" value="5100"/>
+						<param name="header" value="Continuer"/>
+						<param name="path" value="$VAR[MT_RowPath5100]"/>
+						<param name="visible" value="true"/>
+						<param name="limit" value="50"/>
+						<param name="onup" value="9000"/>
+						<param name="ondown" value="5201"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5201"/>
+						<param name="header" value="À voir  ·  $INFO[Window(Home).Property(mediatheque.wl.1.name)]"/>
+						<param name="path" value="$VAR[MT_RowPath5201]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.wl.1.id))"/>
+						<param name="limit" value="500"/>
+						<param name="onup" value="5100"/>
+						<param name="ondown" value="5202"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5202"/>
+						<param name="header" value="À voir  ·  $INFO[Window(Home).Property(mediatheque.wl.2.name)]"/>
+						<param name="path" value="$VAR[MT_RowPath5202]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.wl.2.id))"/>
+						<param name="limit" value="500"/>
+						<param name="onup" value="5201"/>
+						<param name="ondown" value="5203"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5203"/>
+						<param name="header" value="À voir  ·  $INFO[Window(Home).Property(mediatheque.wl.3.name)]"/>
+						<param name="path" value="$VAR[MT_RowPath5203]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.wl.3.id))"/>
+						<param name="limit" value="500"/>
+						<param name="onup" value="5202"/>
+						<param name="ondown" value="5204"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5204"/>
+						<param name="header" value="À voir  ·  $INFO[Window(Home).Property(mediatheque.wl.4.name)]"/>
+						<param name="path" value="$VAR[MT_RowPath5204]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.wl.4.id))"/>
+						<param name="limit" value="500"/>
+						<param name="onup" value="5203"/>
+						<param name="ondown" value="5205"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5205"/>
+						<param name="header" value="À voir  ·  $INFO[Window(Home).Property(mediatheque.wl.5.name)]"/>
+						<param name="path" value="$VAR[MT_RowPath5205]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.wl.5.id))"/>
+						<param name="limit" value="500"/>
+						<param name="onup" value="5204"/>
+						<param name="ondown" value="5206"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5206"/>
+						<param name="header" value="À voir  ·  $INFO[Window(Home).Property(mediatheque.wl.6.name)]"/>
+						<param name="path" value="$VAR[MT_RowPath5206]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.wl.6.id))"/>
+						<param name="limit" value="500"/>
+						<param name="onup" value="5205"/>
+						<param name="ondown" value="5207"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5207"/>
+						<param name="header" value="À voir  ·  $INFO[Window(Home).Property(mediatheque.wl.7.name)]"/>
+						<param name="path" value="$VAR[MT_RowPath5207]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.wl.7.id))"/>
+						<param name="limit" value="500"/>
+						<param name="onup" value="5206"/>
+						<param name="ondown" value="5208"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5208"/>
+						<param name="header" value="À voir  ·  $INFO[Window(Home).Property(mediatheque.wl.8.name)]"/>
+						<param name="path" value="$VAR[MT_RowPath5208]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.wl.8.id))"/>
+						<param name="limit" value="500"/>
+						<param name="onup" value="5207"/>
+						<param name="ondown" value="5600"/>
+					</include>
+					<control type="group" id="56000">
+						<width>1920</width>
+						<height>400</height>
+						<visible>Integer.IsGreater(Container(5600).NumItems,0)</visible>
+						<include content="MT_TileRowStart">
+							<param name="header" value="Favoris"/>
+						</include>
+						<control type="list" id="5600">
+							<include content="MT_TileListCommon">
+								<param name="list_id" value="5600"/>
+								<param name="onup" value="5208"/>
+								<param name="ondown" value="5301"/>
+							</include>
+							<content>favourites://</content>
+						</control>
+					</control>
+					<include content="MT_Row">
+						<param name="list_id" value="5301"/>
+						<param name="header" value="Nouveautés  ·  $INFO[Window(Home).Property(mediatheque.cat.1.title)]"/>
+						<param name="path" value="$VAR[MT_RowPath5301]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.cat.1.q))"/>
+						<param name="limit" value="30"/>
+						<param name="onup" value="5600"/>
+						<param name="ondown" value="5302"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5302"/>
+						<param name="header" value="Nouveautés  ·  $INFO[Window(Home).Property(mediatheque.cat.2.title)]"/>
+						<param name="path" value="$VAR[MT_RowPath5302]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.cat.2.q))"/>
+						<param name="limit" value="30"/>
+						<param name="onup" value="5301"/>
+						<param name="ondown" value="5303"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5303"/>
+						<param name="header" value="Nouveautés  ·  $INFO[Window(Home).Property(mediatheque.cat.3.title)]"/>
+						<param name="path" value="$VAR[MT_RowPath5303]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.cat.3.q))"/>
+						<param name="limit" value="30"/>
+						<param name="onup" value="5302"/>
+						<param name="ondown" value="5304"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5304"/>
+						<param name="header" value="Nouveautés  ·  $INFO[Window(Home).Property(mediatheque.cat.4.title)]"/>
+						<param name="path" value="$VAR[MT_RowPath5304]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.cat.4.q))"/>
+						<param name="limit" value="30"/>
+						<param name="onup" value="5303"/>
+						<param name="ondown" value="5305"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5305"/>
+						<param name="header" value="Nouveautés  ·  $INFO[Window(Home).Property(mediatheque.cat.5.title)]"/>
+						<param name="path" value="$VAR[MT_RowPath5305]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.cat.5.q))"/>
+						<param name="limit" value="30"/>
+						<param name="onup" value="5304"/>
+						<param name="ondown" value="5306"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5306"/>
+						<param name="header" value="Nouveautés  ·  $INFO[Window(Home).Property(mediatheque.cat.6.title)]"/>
+						<param name="path" value="$VAR[MT_RowPath5306]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.cat.6.q))"/>
+						<param name="limit" value="30"/>
+						<param name="onup" value="5305"/>
+						<param name="ondown" value="5307"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5307"/>
+						<param name="header" value="Nouveautés  ·  $INFO[Window(Home).Property(mediatheque.cat.7.title)]"/>
+						<param name="path" value="$VAR[MT_RowPath5307]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.cat.7.q))"/>
+						<param name="limit" value="30"/>
+						<param name="onup" value="5306"/>
+						<param name="ondown" value="5308"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5308"/>
+						<param name="header" value="Nouveautés  ·  $INFO[Window(Home).Property(mediatheque.cat.8.title)]"/>
+						<param name="path" value="$VAR[MT_RowPath5308]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(mediatheque.cat.8.q))"/>
+						<param name="limit" value="30"/>
+						<param name="onup" value="5307"/>
+						<param name="ondown" value="5400"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5400"/>
+						<param name="header" value="Au hasard"/>
+						<param name="path" value="$VAR[MT_RowPath5400]"/>
+						<param name="visible" value="!Skin.HasSetting(mt_hide_random)"/>
+						<param name="limit" value="20"/>
+						<param name="onup" value="5308"/>
+						<param name="ondown" value="5500"/>
+					</include>
+					<include content="MT_Row">
+						<param name="list_id" value="5500"/>
+						<param name="header" value="Sagas"/>
+						<param name="path" value="$VAR[MT_RowPath5500]"/>
+						<param name="visible" value="!Skin.HasSetting(mt_hide_sagas)"/>
+						<param name="limit" value="200"/>
+						<param name="onup" value="5400"/>
+						<param name="ondown" value="noop"/>
+					</include>
+		</control>
+
+		<!-- barre de défilement des rangées (souris) -->
+		<control type="scrollbar" id="2099">
+			<left>1898</left>
+			<top>572</top>
+			<width>10</width>
+			<height>490</height>
+			<orientation>vertical</orientation>
+			<showonepage>false</showonepage>
+			<texturesliderbackground colordiffuse="1AFFFFFF" border="5">mediatheque/sbar.png</texturesliderbackground>
+			<texturesliderbar colordiffuse="59FFFFFF" border="5">mediatheque/sbar.png</texturesliderbar>
+			<texturesliderbarfocus colordiffuse="mt_accent" border="5">mediatheque/sbar.png</texturesliderbarfocus>
+			<textureslidernib></textureslidernib>
+			<textureslidernibfocus></textureslidernibfocus>
+			<onleft>2000</onleft>
+			<onup>9000</onup>
+			<visible>Control.IsVisible(2000)</visible>
+		</control>
+
+		<!-- ================= Extension absente / erreur ================= -->
+		<control type="group">
+			<left>80</left>
+			<top>600</top>
+			<visible>!System.HasAddon(plugin.video.mediatheque)</visible>
+			<control type="textbox">
+				<width>1400</width>
+				<height>150</height>
+				<font>mt_body</font>
+				<textcolor>mt_text</textcolor>
+				<label>L'extension « Médiathèque » (plugin.video.mediatheque) n'est pas installée. Installez-la depuis le fichier zip (Paramètres → Extensions → Installer depuis un fichier zip), puis réglez l'adresse de Home Assistant et le jeton.</label>
+			</control>
+			<control type="button" id="2101">
+				<top>170</top>
+				<width>auto</width>
+				<height>64</height>
+				<textoffsetx>32</textoffsetx>
+				<font>mt_chip</font>
+				<textcolor>mt_text</textcolor>
+				<focusedcolor>mt_on_accent</focusedcolor>
+				<texturenofocus colordiffuse="mt_card2" border="26">mediatheque/round24.png</texturenofocus>
+				<texturefocus colordiffuse="mt_accent" border="26">mediatheque/round24.png</texturefocus>
+				<label>Ouvrir la bibliothèque Kodi</label>
+				<onclick>ActivateWindow(Videos,root)</onclick>
+				<onup>9000</onup>
+			</control>
+		</control>
+		<control type="group">
+			<left>80</left>
+			<top>600</top>
+			<visible>System.HasAddon(plugin.video.mediatheque) + !String.IsEmpty(Window(Home).Property(mediatheque.error))</visible>
+			<control type="label">
+				<width>1400</width>
+				<height>50</height>
+				<font>mt_row</font>
+				<textcolor>mt_text</textcolor>
+				<label>$VAR[MT_ErrorTitleVar]</label>
+			</control>
+			<control type="textbox">
+				<top>56</top>
+				<width>1400</width>
+				<height>110</height>
+				<font>mt_body</font>
+				<textcolor>mt_text2</textcolor>
+				<label>$INFO[Window(Home).Property(mediatheque.error)]</label>
+			</control>
+			<control type="grouplist">
+				<top>180</top>
+				<width>1400</width>
+				<height>64</height>
+				<orientation>horizontal</orientation>
+				<itemgap>14</itemgap>
+				<onup>9000</onup>
+				<control type="button" id="2105">
+					<width>auto</width>
+					<height>64</height>
+					<textoffsetx>32</textoffsetx>
+					<font>mt_chip</font>
+					<textcolor>mt_text</textcolor>
+					<focusedcolor>mt_on_accent</focusedcolor>
+					<texturenofocus colordiffuse="mt_card2" border="26">mediatheque/round24.png</texturenofocus>
+					<texturefocus colordiffuse="mt_accent" border="26">mediatheque/round24.png</texturefocus>
+					<label>Associer à Home Assistant</label>
+					<onclick>RunPlugin(plugin://plugin.video.mediatheque/?mode=pair)</onclick>
+					<visible>!String.IsEmpty(Window(Home).Property(mediatheque.unpaired))</visible>
+				</control>
+				<control type="button" id="2102">
+					<width>auto</width>
+					<height>64</height>
+					<textoffsetx>32</textoffsetx>
+					<font>mt_chip</font>
+					<textcolor>mt_text</textcolor>
+					<focusedcolor>mt_on_accent</focusedcolor>
+					<texturenofocus colordiffuse="mt_card2" border="26">mediatheque/round24.png</texturenofocus>
+					<texturefocus colordiffuse="mt_accent" border="26">mediatheque/round24.png</texturefocus>
+					<label>Réglages de l'extension</label>
+					<onclick>Addon.OpenSettings(plugin.video.mediatheque)</onclick>
+				</control>
+				<control type="button" id="2103">
+					<width>auto</width>
+					<height>64</height>
+					<textoffsetx>32</textoffsetx>
+					<font>mt_chip</font>
+					<textcolor>mt_text</textcolor>
+					<focusedcolor>mt_on_accent</focusedcolor>
+					<texturenofocus colordiffuse="mt_card2" border="26">mediatheque/round24.png</texturenofocus>
+					<texturefocus colordiffuse="mt_accent" border="26">mediatheque/round24.png</texturefocus>
+					<label>Réessayer</label>
+					<onclick>RunPlugin(plugin://plugin.video.mediatheque/?mode=home_props)</onclick>
+				</control>
+				<control type="button" id="2104">
+					<width>auto</width>
+					<height>64</height>
+					<textoffsetx>32</textoffsetx>
+					<font>mt_chip</font>
+					<textcolor>mt_text</textcolor>
+					<focusedcolor>mt_on_accent</focusedcolor>
+					<texturenofocus colordiffuse="mt_card2" border="26">mediatheque/round24.png</texturenofocus>
+					<texturefocus colordiffuse="mt_accent" border="26">mediatheque/round24.png</texturefocus>
+					<label>Bibliothèque Kodi</label>
+					<onclick>ActivateWindow(Videos,root)</onclick>
+				</control>
+			</control>
+		</control>
+	</controls>
+</window>

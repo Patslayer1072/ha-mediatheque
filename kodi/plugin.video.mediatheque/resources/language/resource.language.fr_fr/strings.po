@@ -1,0 +1,207 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plugin.video.mediatheque\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr_FR\n"
+
+msgctxt "#30000"
+msgid "Connection"
+msgstr "Connexion"
+
+msgctxt "#30001"
+msgid "Home Assistant address"
+msgstr "Adresse de Home Assistant"
+
+msgctxt "#30002"
+msgid "For example http://192.168.5.50:8123"
+msgstr "Par exemple http://192.168.5.50:8123"
+
+msgctxt "#30003"
+msgid "Long-lived access token"
+msgstr "Jeton d'accès longue durée"
+
+msgctxt "#30004"
+msgid "Home Assistant user profile → Security → Long-lived access tokens → Create token."
+msgstr "Profil de l'utilisateur dans Home Assistant → Sécurité → Jetons d'accès longue durée → Créer un jeton."
+
+msgctxt "#30005"
+msgid "Import the token from a text file…"
+msgstr "Importer le jeton depuis un fichier texte…"
+
+msgctxt "#30006"
+msgid "Pick a .txt file holding the token (e.g. on the NAS) instead of typing it with the remote."
+msgstr "Choisissez un fichier .txt contenant le jeton (par ex. sur le NAS), pour éviter de le taper à la télécommande."
+
+msgctxt "#30007"
+msgid "Test the connection"
+msgstr "Tester la connexion"
+
+msgctxt "#30008"
+msgid "Checks the address and the token."
+msgstr "Vérifie l'adresse et le jeton."
+
+msgctxt "#30009"
+msgid "Timeout (seconds)"
+msgstr "Délai d'attente (secondes)"
+
+msgctxt "#30010"
+msgid "Home Assistant"
+msgstr "Home Assistant"
+
+msgctxt "#30020"
+msgid "Files"
+msgstr "Fichiers"
+
+msgctxt "#30021"
+msgid "Share path in Kodi (fallback)"
+msgstr "Chemin du partage dans Kodi (secours)"
+
+msgctxt "#30022"
+msgid "Only used for titles missing from Kodi's library when the path cannot be found from the sources. Matches the library folder (/media/NAS_KODI)."
+msgstr "Utilisé seulement pour les titres absents de la bibliothèque Kodi, si le chemin ne peut pas être déduit des sources. Correspond au dossier de la Médiathèque (/media/NAS_KODI)."
+
+msgctxt "#30030"
+msgid "Display"
+msgstr "Affichage"
+
+msgctxt "#30031"
+msgid "Titles per page"
+msgstr "Titres par page"
+
+msgctxt "#30032"
+msgid "Latest additions per category"
+msgstr "Nombre de nouveautés par catégorie"
+
+msgctxt "#30033"
+msgid "Number of random titles"
+msgstr "Nombre de titres « Au hasard »"
+
+msgctxt "#30034"
+msgid "Random: unwatched titles only"
+msgstr "« Au hasard » : seulement les titres non vus"
+
+msgctxt "#30035"
+msgid "Show music"
+msgstr "Afficher la musique"
+
+msgctxt "#30036"
+msgid "Single-season shows: show the episodes directly"
+msgstr "Séries à une seule saison : afficher directement les épisodes"
+
+msgctxt "#30040"
+msgid "Pair with Home Assistant…"
+msgstr "Associer à Home Assistant…"
+
+msgctxt "#30041"
+msgid "Shows a 6-digit code to approve in Home Assistant (Médiathèque → Configure → Pair a Kodi box). No token to type."
+msgstr "Affiche un code à 6 chiffres à valider dans Home Assistant (Médiathèque → Configurer → Associer une box Kodi). Aucun jeton à taper."
+
+msgctxt "#30042"
+msgid "Old method: long-lived token"
+msgstr "Ancienne méthode : jeton longue durée"
+
+msgctxt "#30050"
+msgid "This box"
+msgstr "Cette box"
+
+msgctxt "#30051"
+msgid "« To watch » button of the page…"
+msgstr "Bouton « À voir » de la fiche…"
+
+msgctxt "#30052"
+msgid "Categories shown…"
+msgstr "Catégories affichées…"
+
+msgctxt "#30053"
+msgid "Movies and shows: open the Médiathèque page"
+msgstr "Films et séries : ouvrir la fiche Médiathèque"
+
+msgctxt "#30054"
+msgid "The page shows plot, collection, cast, trailer and the « To watch » button. Off: play directly."
+msgstr "La fiche montre résumé, saga, distribution, bande-annonce et le bouton « À voir ». Désactivé : lecture directe."
+
+msgctxt "#30055"
+msgid "Install « Up Next » (next episode)…"
+msgstr "Installer « Up Next » (épisode suivant)…"
+
+msgctxt "#30056"
+msgid "The list the page button adds a title to."
+msgstr "La liste à laquelle le bouton « À voir » de la fiche ajoute un titre."
+
+msgctxt "#30057"
+msgid "Limit this box to some categories (e.g. Kids and Movies)."
+msgstr "Limiter cette box à certaines catégories (ex. Enfants et Films)."
+
+msgctxt "#30058"
+msgid "Official Kodi add-on: offers the next episode with a countdown at the end of an episode."
+msgstr "Extension officielle de Kodi : propose l'épisode suivant avec un compte à rebours à la fin d'un épisode."
+
+msgctxt "#30059"
+msgid "« To watch » rows of the home screen…"
+msgstr "Rangées « À voir » de l'accueil…"
+
+msgctxt "#30060"
+msgid "One row per person. Automatic: every list that is not empty."
+msgstr "Une rangée par personne, les unes sous les autres. Automatique : toutes les listes non vides."
+
+msgctxt "#30061"
+msgid "« Latest » rows of the home screen…"
+msgstr "Rangées « Nouveautés » de l'accueil…"
+
+msgctxt "#30062"
+msgid "Categories with a « latest » row on the home screen (automatic: all)."
+msgstr "Les catégories qui ont leur rangée de nouveautés sur l'accueil (automatique : toutes)."
+
+msgctxt "#30063"
+msgid "Kodi"
+msgstr "Kodi"
+
+msgctxt "#30064"
+msgid "All Kodi settings…"
+msgstr "Tous les paramètres de Kodi…"
+
+msgctxt "#30065"
+msgid "Opens the Kodi settings (system, display, audio, add-ons…)."
+msgstr "Ouvre les paramètres de Kodi (système, affichage, son, extensions…)."
+
+msgctxt "#30066"
+msgid "Médiathèque skin settings…"
+msgstr "Paramètres du skin Médiathèque…"
+
+msgctxt "#30067"
+msgid "Colours, rows shown, wallpaper of the skin."
+msgstr "Couleurs et rangées affichées du skin."
+
+msgctxt "#30068"
+msgid "Home screen greeting"
+msgstr "Phrase de l'accueil"
+
+msgctxt "#30069"
+msgid "Classic: « Good evening Patrick ». Quotes, funny lines, or a mix of both."
+msgstr "Classique : « Bonsoir Patrick ». Citations, trucs rigolos, ou un mélange des deux. Elle change à chaque retour sur l'accueil."
+
+msgctxt "#30070"
+msgid "Classic"
+msgstr "Classique"
+
+msgctxt "#30071"
+msgid "Quotes"
+msgstr "Citations"
+
+msgctxt "#30072"
+msgid "Funny"
+msgstr "Rigolo"
+
+msgctxt "#30073"
+msgid "Mix"
+msgstr "Mélange"
+
+msgctxt "#30074"
+msgid "Name in the greeting…"
+msgstr "Prénom de l'accueil…"
+
+msgctxt "#30075"
+msgid "A person, or « Family » (no name)."
+msgstr "Une personne, ou « Famille » (sans prénom)."

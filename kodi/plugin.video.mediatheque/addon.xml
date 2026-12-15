@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.mediatheque" name="Médiathèque" version="1.5.0" provider-name="Patslayer1072">
+  <requires>
+    <import addon="xbmc.python" version="3.0.1"/>
+    <import addon="service.upnext" version="1.1.0" optional="true"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="fr_FR">Le catalogue de la Médiathèque de Home Assistant dans Kodi</summary>
+    <summary lang="en_GB">The Home Assistant « Médiathèque » catalogue in Kodi</summary>
+    <description lang="fr_FR">Parcourt les films, séries, sagas et filmographies de l'intégration Home Assistant « Médiathèque » (version 1.10.0 ou plus récente) et les lit sur cette box, en gardant la reprise et l'état « vu » de la bibliothèque Kodi. Réglages : adresse de Home Assistant, puis association de la box par un code à valider dans Home Assistant.</description>
+    <description lang="en_GB">Browse the movies, TV shows, collections and filmographies of the Home Assistant « Médiathèque » integration (1.10.0 or newer) and play them on this device, keeping Kodi's resume points and watched state. Settings: Home Assistant address and a long-lived access token.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <source>https://github.com/Patslayer1072/ha-mediatheque</source>
+    <reuselanguageinvoker>false</reuselanguageinvoker>
+    <news>1.5.0 : phrase d'accueil au choix (classique, citations, rigolo, mélange) et prénom de l'accueil (une personne ou Famille).
+1.4.2 : les rangées de l'accueil se chargent aussi au démarrage de Kodi.
+1.4.1 : réglages de la box en premier, raccourcis vers les paramètres de Kodi et du skin.
+1.4.0 : « Au hasard » avec tous les critères du panneau (catégorie, genre, acteur, durée, période, note, non vus), rangées « À voir » par personne et rangées « Nouveautés » au choix sur l'accueil.
+1.3.0 : association à Home Assistant par code (sans jeton), réglages de la box (liste « À voir », catégories), fiche Médiathèque (saga, distribution, bande-annonce, « À voir »), épisode suivant avec Up Next, mises à jour par le dépôt de Home Assistant.
+1.2.1 : la recherche (titre, acteur, réalisateur, genre, saga, personne) affiche enfin ses résultats.
+1.2.0 : avec le skin « Médiathèque », la molette passe d'une rangée à l'autre et les boutons latéraux de la souris font gauche / droite.
+1.1.0 : accueil du skin « Médiathèque » (rangées, catégories, erreurs), menu Catégories.
+1.0.0 : première version.</news>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>
