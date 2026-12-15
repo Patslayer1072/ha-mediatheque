@@ -1,0 +1,41 @@
+[B]1.3.0[/B]
+- Accueil : phrase du jour (citation ou truc rigolo) avec l'extension 1.5.0.
+
+[B]1.2.3[/B]
+- Accueil vide au démarrage de Kodi : les rangées se chargent maintenant (avec l'extension 1.4.2).
+
+[B]1.2.2[/B]
+- Rangées « À voir » : toute la liste (la limite était de 60 titres).
+
+[B]1.2.1[/B]
+- Icône Paramètres : réglages de l'extension Médiathèque (raccourcis vers les paramètres de Kodi et du skin).
+
+[B]1.2.0[/B]
+- Accueil : une rangée « À voir » par personne, les unes sous les autres (listes vides masquées).
+- Rangées « Nouveautés » choisies dans les réglages de la box.
+- Bouton « Au hasard » : tirage avec critères, comme dans Home Assistant.
+- Rangée et icône « Bibliothèque Kodi » retirées.
+
+[B]1.1.0[/B]
+- OK sur un film ou une série : fiche Médiathèque (extension 1.3.0).
+- Accueil : bouton « Associer à Home Assistant » quand la box n'est pas associée.
+- Configurer le skin → Accueil Médiathèque : réglages de cette box.
+
+[B]1.0.5[/B]
+- Reprise : trait de couleur sous l'affiche, comme Estuary.
+- Favoris et Bibliothèque Kodi : cartes avec la même image que dans Estuary.
+
+[B]1.0.4[/B]
+- Correction : la barre de reprise débordait en gros blocs de couleur sur les titres.
+
+[B]1.0.3[/B]
+- Barre de reprise plus lisible : couleur du thème sur une pastille sombre, piste claire.
+
+[B]1.0.2[/B]
+- Rangées Favoris et Bibliothèque Kodi, icône Favoris, barre de défilement pour la souris.
+
+[B]1.0.1[/B]
+- Affiche sélectionnée alignée, cadre de sélection non coupé, rangées plus aérées.
+
+[B]1.0.0[/B]
+- Première version : skin « Médiathèque », dérivé d'Estuary (Kodi 21 Omega).

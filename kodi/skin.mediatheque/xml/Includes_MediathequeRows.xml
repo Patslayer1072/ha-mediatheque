@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Adresses des rangées de l'accueil : vides (donc non chargées) quand la rangée est masquée. -->
+<includes>
+	<variable name="MT_RowPath5100">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=continue&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5201">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.wl.1.id)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;watchlist=$INFO[Window(Home).Property(mediatheque.wl.1.id)]&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5202">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.wl.2.id)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;watchlist=$INFO[Window(Home).Property(mediatheque.wl.2.id)]&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5203">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.wl.3.id)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;watchlist=$INFO[Window(Home).Property(mediatheque.wl.3.id)]&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5204">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.wl.4.id)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;watchlist=$INFO[Window(Home).Property(mediatheque.wl.4.id)]&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5205">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.wl.5.id)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;watchlist=$INFO[Window(Home).Property(mediatheque.wl.5.id)]&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5206">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.wl.6.id)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;watchlist=$INFO[Window(Home).Property(mediatheque.wl.6.id)]&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5207">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.wl.7.id)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;watchlist=$INFO[Window(Home).Property(mediatheque.wl.7.id)]&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5208">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.wl.8.id)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;watchlist=$INFO[Window(Home).Property(mediatheque.wl.8.id)]&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5301">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.cat.1.q)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;$INFO[Window(Home).Property(mediatheque.cat.1.q)]&amp;sort=added&amp;limit=30&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5302">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.cat.2.q)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;$INFO[Window(Home).Property(mediatheque.cat.2.q)]&amp;sort=added&amp;limit=30&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5303">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.cat.3.q)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;$INFO[Window(Home).Property(mediatheque.cat.3.q)]&amp;sort=added&amp;limit=30&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5304">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.cat.4.q)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;$INFO[Window(Home).Property(mediatheque.cat.4.q)]&amp;sort=added&amp;limit=30&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5305">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.cat.5.q)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;$INFO[Window(Home).Property(mediatheque.cat.5.q)]&amp;sort=added&amp;limit=30&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5306">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.cat.6.q)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;$INFO[Window(Home).Property(mediatheque.cat.6.q)]&amp;sort=added&amp;limit=30&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5307">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.cat.7.q)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;$INFO[Window(Home).Property(mediatheque.cat.7.q)]&amp;sort=added&amp;limit=30&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5308">
+		<value condition="!String.IsEmpty(Window(Home).Property(mediatheque.cat.8.q)) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;$INFO[Window(Home).Property(mediatheque.cat.8.q)]&amp;sort=added&amp;limit=30&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5400">
+		<value condition="!Skin.HasSetting(mt_hide_random) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=items&amp;kind=video&amp;sort=random&amp;unseen=1&amp;limit=20&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+	<variable name="MT_RowPath5500">
+		<value condition="!Skin.HasSetting(mt_hide_sagas) + !String.IsEmpty(Window(Home).Property(mediatheque.ok))">plugin://plugin.video.mediatheque/?mode=collections&amp;widget=1&amp;reload=$INFO[Window(Home).Property(mediatheque.refresh)]</value>
+	</variable>
+</includes>

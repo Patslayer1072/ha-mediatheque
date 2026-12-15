@@ -1,0 +1,207 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plugin.video.mediatheque\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+
+msgctxt "#30000"
+msgid "Connection"
+msgstr ""
+
+msgctxt "#30001"
+msgid "Home Assistant address"
+msgstr ""
+
+msgctxt "#30002"
+msgid "For example http://192.168.5.50:8123"
+msgstr ""
+
+msgctxt "#30003"
+msgid "Long-lived access token"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Home Assistant user profile → Security → Long-lived access tokens → Create token."
+msgstr ""
+
+msgctxt "#30005"
+msgid "Import the token from a text file…"
+msgstr ""
+
+msgctxt "#30006"
+msgid "Pick a .txt file holding the token (e.g. on the NAS) instead of typing it with the remote."
+msgstr ""
+
+msgctxt "#30007"
+msgid "Test the connection"
+msgstr ""
+
+msgctxt "#30008"
+msgid "Checks the address and the token."
+msgstr ""
+
+msgctxt "#30009"
+msgid "Timeout (seconds)"
+msgstr ""
+
+msgctxt "#30010"
+msgid "Home Assistant"
+msgstr ""
+
+msgctxt "#30020"
+msgid "Files"
+msgstr ""
+
+msgctxt "#30021"
+msgid "Share path in Kodi (fallback)"
+msgstr ""
+
+msgctxt "#30022"
+msgid "Only used for titles missing from Kodi's library when the path cannot be found from the sources. Matches the library folder (/media/NAS_KODI)."
+msgstr ""
+
+msgctxt "#30030"
+msgid "Display"
+msgstr ""
+
+msgctxt "#30031"
+msgid "Titles per page"
+msgstr ""
+
+msgctxt "#30032"
+msgid "Latest additions per category"
+msgstr ""
+
+msgctxt "#30033"
+msgid "Number of random titles"
+msgstr ""
+
+msgctxt "#30034"
+msgid "Random: unwatched titles only"
+msgstr ""
+
+msgctxt "#30035"
+msgid "Show music"
+msgstr ""
+
+msgctxt "#30036"
+msgid "Single-season shows: show the episodes directly"
+msgstr ""
+
+msgctxt "#30040"
+msgid "Pair with Home Assistant…"
+msgstr ""
+
+msgctxt "#30041"
+msgid "Shows a 6-digit code to approve in Home Assistant (Médiathèque → Configure → Pair a Kodi box). No token to type."
+msgstr ""
+
+msgctxt "#30042"
+msgid "Old method: long-lived token"
+msgstr ""
+
+msgctxt "#30050"
+msgid "This box"
+msgstr ""
+
+msgctxt "#30051"
+msgid "« To watch » button of the page…"
+msgstr ""
+
+msgctxt "#30052"
+msgid "Categories shown…"
+msgstr ""
+
+msgctxt "#30053"
+msgid "Movies and shows: open the Médiathèque page"
+msgstr ""
+
+msgctxt "#30054"
+msgid "The page shows plot, collection, cast, trailer and the « To watch » button. Off: play directly."
+msgstr ""
+
+msgctxt "#30055"
+msgid "Install « Up Next » (next episode)…"
+msgstr ""
+
+msgctxt "#30056"
+msgid "The list the page button adds a title to."
+msgstr ""
+
+msgctxt "#30057"
+msgid "Limit this box to some categories (e.g. Kids and Movies)."
+msgstr ""
+
+msgctxt "#30058"
+msgid "Official Kodi add-on: offers the next episode with a countdown at the end of an episode."
+msgstr ""
+
+msgctxt "#30059"
+msgid "« To watch » rows of the home screen…"
+msgstr ""
+
+msgctxt "#30060"
+msgid "One row per person. Automatic: every list that is not empty."
+msgstr ""
+
+msgctxt "#30061"
+msgid "« Latest » rows of the home screen…"
+msgstr ""
+
+msgctxt "#30062"
+msgid "Categories with a « latest » row on the home screen (automatic: all)."
+msgstr ""
+
+msgctxt "#30063"
+msgid "Kodi"
+msgstr ""
+
+msgctxt "#30064"
+msgid "All Kodi settings…"
+msgstr ""
+
+msgctxt "#30065"
+msgid "Opens the Kodi settings (system, display, audio, add-ons…)."
+msgstr ""
+
+msgctxt "#30066"
+msgid "Médiathèque skin settings…"
+msgstr ""
+
+msgctxt "#30067"
+msgid "Colours, rows shown, wallpaper of the skin."
+msgstr ""
+
+msgctxt "#30068"
+msgid "Home screen greeting"
+msgstr ""
+
+msgctxt "#30069"
+msgid "Classic: « Good evening Patrick ». Quotes, funny lines, or a mix of both."
+msgstr ""
+
+msgctxt "#30070"
+msgid "Classic"
+msgstr ""
+
+msgctxt "#30071"
+msgid "Quotes"
+msgstr ""
+
+msgctxt "#30072"
+msgid "Funny"
+msgstr ""
+
+msgctxt "#30073"
+msgid "Mix"
+msgstr ""
+
+msgctxt "#30074"
+msgid "Name in the greeting…"
+msgstr ""
+
+msgctxt "#30075"
+msgid "A person, or « Family » (no name)."
+msgstr ""

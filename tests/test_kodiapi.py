@@ -119,3 +119,15 @@ NODES["m3"]["path"] = "Enfants#loose"
 assert kodiapi.find_trailer(_root, NODES["m3"]) == {"dir": "Enfants", "file": "Amelie-trailer.mp4"}
 assert kodiapi.find_trailer(_root, NODES["s1"]) is None
 print("OK 1.11")
+
+# --- 1.12.0: random draw criteria --------------------------------------------
+NODES["m1"]["runtime"] = 178; NODES["m2"]["runtime"] = 201; NODES["m3"]["runtime"] = 122
+assert [i["id"] for i in kodiapi.query(lib, runtime_min=120, runtime_max=150)["items"]] == ["m3"]
+assert sorted(i["id"] for i in kodiapi.query(lib, runtime_min=150)["items"]) == ["m1", "m2"]
+assert sorted(i["id"] for i in kodiapi.query(lib, year_min=2000, year_max=2002)["items"]) == ["m1", "m3"]
+assert [i["id"] for i in kodiapi.query(lib, rating_min=8.9)["items"]] == ["m2"]
+r = kodiapi.query(lib, kind="movie", exclude=["m1", "m3"], sort="random", limit=1)
+assert r["total"] == 1 and r["items"][0]["id"] == "m2"
+r = kodiapi.query(lib, kind="movie", exclude=["m1", "m2", "m3"], sort="random", limit=1)
+assert r["total"] == 3  # all drawn already: starts again
+print("OK 1.12")

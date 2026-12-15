@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.12.2 – 2026-12
+- Bundled Kodi add-ons: plugin 1.5.0 and skin 1.3.0. The home screen shows a phrase under the
+  greeting: classic, quotes, funny lines (time of day, weekday, season, real library figures)
+  or a mix, new each time the home screen comes back. The name can be a person or « Famille »
+  (no name).
+- Sources of the Kodi add-on and skin in `kodi/` (the zips in `kodi_repo/` are built from them).
+- Tests: random draw criteria of the Kodi API.
+
 ## 1.12.1 – 2026-12
 - Kodi: « Random » draw with all the panel's criteria. The `kodi/items` API accepts
   `runtime_min`, `runtime_max`, `year_min`, `year_max`, `rating_min` and `exclude` (items

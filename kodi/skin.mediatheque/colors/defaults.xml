@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<colors>
+	<color name="primary_background">FF262626</color>
+	<color name="secondary_background">00000000</color>
+	<color name="dialog_tint">FF1C1C1C</color>
+	<color name="background">FF111111</color>
+	<color name="bg_image">FF707070</color>
+	<color name="bg_overlay">30FFFFFF</color>
+	<color name="black">FF000000</color>
+	<color name="white">FFE1E1E1</color>
+	<color name="grey">FF9B9B9B</color>
+	<color name="blue">FF03A9F4</color>
+	<color name="red">FFE53935</color>
+	<color name="button_focus">FF03A9F4</color>
+	<color name="button_alt_focus">8003A9F4</color>
+	<color name="text_shadow">22000000</color>
+	<color name="border_alpha">40FFFFFF</color>
+	<color name="disabled">40FFFFFF</color>
+	<color name="selected">FFE0A82E</color>
+	<color name="invalid">FFFF0000</color>
+	<color name="mt_bg">FF111111</color>
+	<color name="mt_card">FF1C1C1C</color>
+	<color name="mt_card2">FF282828</color>
+	<color name="mt_divider">26E1E1E1</color>
+	<color name="mt_text">FFE1E1E1</color>
+	<color name="mt_text2">FF9B9B9B</color>
+	<color name="mt_accent">FF03A9F4</color>
+	<color name="mt_on_accent">FFFFFFFF</color>
+	<color name="mt_seen">FF2E9D55</color>
+	<color name="mt_progress">FF03A9F4</color>
+	<color name="mt_progress_bg">4DFFFFFF</color>
+	<color name="mt_watch">FFE0A82E</color>
+	<color name="mt_scrim">C0000000</color>
+</colors>

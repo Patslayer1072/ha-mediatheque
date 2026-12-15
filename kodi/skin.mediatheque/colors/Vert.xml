@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<colors>
+	<color name="primary_background">FF1F2B23</color>
+	<color name="blue">FF43A047</color>
+	<color name="button_focus">FF43A047</color>
+	<color name="button_alt_focus">8043A047</color>
+	<color name="mt_accent">FF43A047</color>
+	<color name="mt_on_accent">FFFFFFFF</color>
+	<color name="mt_progress">FF43A047</color>
+</colors>
