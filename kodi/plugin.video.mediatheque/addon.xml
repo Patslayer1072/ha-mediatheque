@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.mediatheque" name="Médiathèque" version="1.5.0" provider-name="Patslayer1072">
+<addon id="plugin.video.mediatheque" name="Médiathèque" version="1.5.1" provider-name="Patslayer1072">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="service.upnext" version="1.1.0" optional="true"/>
@@ -17,7 +17,8 @@
     <license>MIT</license>
     <source>https://github.com/Patslayer1072/ha-mediatheque</source>
     <reuselanguageinvoker>false</reuselanguageinvoker>
-    <news>1.5.0 : phrase d'accueil au choix (classique, citations, rigolo, mélange) et prénom de l'accueil (une personne ou Famille).
+    <news>1.5.1 : un film marqué « vu » (ou « non vu ») dans Kodi est signalé tout de suite à Home Assistant ; sur la fiche Kodi classique, un clic sur un acteur ou un réalisateur ouvre ses films dans la Médiathèque.
+1.5.0 : phrase d'accueil au choix (classique, citations, rigolo, mélange) et prénom de l'accueil (une personne ou Famille).
 1.4.2 : les rangées de l'accueil se chargent aussi au démarrage de Kodi.
 1.4.1 : réglages de la box en premier, raccourcis vers les paramètres de Kodi et du skin.
 1.4.0 : « Au hasard » avec tous les critères du panneau (catégorie, genre, acteur, durée, période, note, non vus), rangées « À voir » par personne et rangées « Nouveautés » au choix sur l'accueil.

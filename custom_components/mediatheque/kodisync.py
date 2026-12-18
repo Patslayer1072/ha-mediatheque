@@ -1,19 +1,30 @@
 """Watched / in-progress status, read from Kodi.
 
-The Kodi boxes share one SQL library, so any box that is on knows the
-status of everything. The first reachable player is asked for the films
-and episodes that have been watched or started, matched to the
-library by file name.
+Every Kodi box keeps its own library. Each box that is on is asked for the
+films and episodes it has watched or started (matched to the library by
+file name); the last answer of a box that is off is kept. The status shown
+is the merge of all boxes: for each film or episode, the most recent one
+(Kodi's ``lastplayed``) wins.
+
+Two more sources take part in the merge, with the same rule:
+- a film or episode that disappears from a box's answer was marked
+  unwatched (or its progress cleared) on that box: it counts as « not
+  watched » on that box, dated when it was noticed;
+- a change made from the Médiathèque (watched / unwatched / reset) is kept
+  with its date, so a box that is off cannot bring back an older state.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import timedelta
+import ipaddress
 import logging
+import socket
 from typing import Any
 
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -26,8 +37,10 @@ _LOGGER = logging.getLogger(__name__)
 
 SYNC_INTERVAL = timedelta(minutes=15)
 AFTER_STOP_DELAY = 20  # seconds after playback stops (Kodi saves its bookmark)
+AFTER_CHANGE_DELAY = 3  # seconds after a box reports a library change
 LIB_TIMEOUT = 90
 PAGE_SIZE = 100  # items per library query
+KEEP_DAYS = 400  # changes made from the Médiathèque, and « gone » marks, are kept this long
 
 WATCHED_FILTER = {
     "or": [
@@ -53,12 +66,71 @@ def _entry(item: dict) -> dict[str, Any] | None:
         out["p"] = position
         out["t"] = total
     if last := item.get("lastplayed"):
-        out["l"] = last  # "2026-11-24 12:33:09"
+        out["l"] = last  # "2026-11-24 12:33:09", the box's local time
     return out
 
 
+def _stamp() -> str:
+    """Now, in the format of Kodi's lastplayed (local time)."""
+    return dt_util.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _rank(entry: dict) -> tuple[str, int, int]:
+    # most recent first; on a tie, watched beats not watched, then the furthest position
+    return (entry.get("l") or "", 1 if entry.get("w") else 0, int(entry.get("p") or 0))
+
+
+def merge_entries(candidates: Iterable[dict]) -> dict[str, Any] | None:
+    """The status to show: the most recent candidate, or None if it says « nothing »."""
+    best = max(candidates, key=_rank, default=None)
+    if best is None or not (best.get("w") or best.get("p")):
+        return None
+    return {k: best[k] for k in ("w", "p", "t", "l") if k in best}
+
+
+def _same_ip(a: str, b: str) -> bool:
+    try:
+        x, y = ipaddress.ip_address(a), ipaddress.ip_address(b)
+    except ValueError:
+        return False
+    # an IPv4 address may be seen as ::ffff:a.b.c.d
+    x = getattr(x, "ipv4_mapped", None) or x
+    y = getattr(y, "ipv4_mapped", None) or y
+    return x == y
+
+
+async def player_for_address(hass: HomeAssistant, players: Iterable[str], address: str | None) -> str | None:
+    """The Kodi media player (among ``players``) of the box at this IP address."""
+    if not address:
+        return None
+    wanted = set(players)
+    registry = er.async_get(hass)
+    for entry in hass.config_entries.async_entries("kodi"):
+        host = str(entry.data.get("host") or "")
+        if not host:
+            continue
+        ip = host
+        try:
+            ipaddress.ip_address(host)
+        except ValueError:
+            try:
+                ip = await hass.async_add_executor_job(socket.gethostbyname, host)
+            except OSError:
+                continue
+        if not _same_ip(ip, address):
+            continue
+        for ent in er.async_entries_for_config_entry(registry, entry.entry_id):
+            if ent.domain == "media_player" and ent.entity_id in wanted:
+                return ent.entity_id
+    return None
+
+
+def _new_box() -> dict[str, Any]:
+    return {"movies": {}, "episodes": {}, "gone": {}, "synced": None, "stats": {}}
+
+
 class KodiStatus:
-    """Status of films (by item id) and episodes (by episode id)."""
+    """Status of films (by item id) and episodes (by episode id), merged over the boxes."""
 
     def __init__(self, hass: HomeAssistant, library: Any, on_change: Callable[[], None]) -> None:
         self.hass = hass
@@ -66,25 +138,46 @@ class KodiStatus:
         self._store: Store[dict[str, Any]] = Store(
             hass, 1, f"{DOMAIN}.{library.entry.entry_id}.kodi_status"
         )
-        self.movies: dict[str, dict] = {}
-        self.episodes: dict[str, dict] = {}
+        # what each box said last time: {player: {movies, episodes, gone, synced, stats}}
+        self.boxes: dict[str, dict[str, Any]] = {}
+        # changes made from the Médiathèque: {"m:<item id>" | "e:<episode id>": entry}
+        self.manual: dict[str, dict] = {}
+        self.movies: dict[str, dict] = {}  # merged
+        self.episodes: dict[str, dict] = {}  # merged
         self.updated: str | None = None
-        self.source: str | None = None
+        self.source: str | None = None  # last box read
         self.revision = 0
         self._on_change = on_change
         self._syncing = False
+        self._queued: set[str] | None = None  # boxes to read once the running sync ends
+        self._queued_all = False
         self.stats: dict[str, Any] = {}
         self._pending_unsub: Callable[[], None] | None = None
+        self._pending_players: set[str] | None = None  # None = every box
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
-        self.movies = data.get("movies", {})
-        self.episodes = data.get("episodes", {})
         self.updated = data.get("updated")
         self.source = data.get("source")
+        self.manual = data.get("manual", {})
+        self.boxes = {p: {**_new_box(), **b} for p, b in (data.get("boxes") or {}).items()}
+        if not self.boxes and self.source and (data.get("movies") or data.get("episodes")):
+            # 1.12.3 and older: a single status, read from one box
+            self.boxes[self.source] = {
+                **_new_box(),
+                "movies": data.get("movies", {}),
+                "episodes": data.get("episodes", {}),
+                "synced": self.updated,
+            }
+        for player in list(self.boxes):
+            if player not in self.library.players:
+                del self.boxes[player]  # box removed from the options
+        self.movies, self.episodes = self._merge()
 
     def _data(self) -> dict[str, Any]:
         return {
+            "boxes": self.boxes,
+            "manual": self.manual,
             "movies": self.movies,
             "episodes": self.episodes,
             "updated": self.updated,
@@ -93,17 +186,18 @@ class KodiStatus:
 
     # ------------------------------------------------------------------
 
-    def _source_player(self) -> str | None:
-        """First player that is on (the default one first)."""
-        order = list(self.library.players)
+    def _ready_players(self, only: Iterable[str] | None = None) -> list[str]:
+        """Boxes that are on, the default one first."""
+        order = [p for p in self.library.players if only is None or p in set(only)]
         if self.library.default_player in order:
             order.remove(self.library.default_player)
             order.insert(0, self.library.default_player)
+        ready = []
         for entity_id in order:
             state = self.hass.states.get(entity_id)
             if state and state.state not in NOT_READY:
-                return entity_id
-        return None
+                ready.append(entity_id)
+        return ready
 
     async def _get_all(self, player: str, method: str, key: str) -> list[dict]:
         """Watched/started items of a library query, read page by page.
@@ -128,43 +222,128 @@ class KodiStatus:
             if len(page) < PAGE_SIZE or total is None or len(items) >= total:
                 return items
 
-    async def async_sync(self) -> bool:
-        """Read the status from Kodi. Returns False if no box was reachable."""
+    async def async_sync(self, only: Iterable[str] | None = None) -> bool:
+        """Read the boxes that are on (or only some of them) and merge.
+
+        Returns False if no box could be read.
+        """
+        wanted = set(only) if only is not None else None
         if self._syncing:
+            # read them right after the running sync
+            if wanted is None:
+                self._queued_all = True
+            else:
+                self._queued = (self._queued or set()) | wanted
             return True
-        player = self._source_player()
-        if player is None:
+        if not self.library.nodes:
+            # library not loaded yet: nothing would match, and every film would look « unwatched »
+            return False
+        players = self._ready_players(wanted)
+        if not players:
             _LOGGER.debug("No Kodi box is on, watched status not refreshed")
             return False
         self._syncing = True
+        read: list[str] = []
         try:
-            movies = await self._get_all(player, "VideoLibrary.GetMovies", "movies")
-            episodes = await self._get_all(player, "VideoLibrary.GetEpisodes", "episodes")
-        except PlayError as err:
-            _LOGGER.warning("Watched status not refreshed from %s: %s", player, err)
-            return False
+            for player in players:
+                try:
+                    movies = await self._get_all(player, "VideoLibrary.GetMovies", "movies")
+                    episodes = await self._get_all(player, "VideoLibrary.GetEpisodes", "episodes")
+                except PlayError as err:
+                    _LOGGER.warning("Watched status not refreshed from %s: %s", player, err)
+                    continue
+                self._store_box(player, *self._match(movies, episodes))
+                read.append(player)
         finally:
             self._syncing = False
+        if read:
+            self.updated = dt_util.utcnow().isoformat()
+            self.source = read[-1]
+            self._refresh()
+        self._run_queued()
+        return bool(read)
 
-        new_movies, new_episodes = self._match(movies, episodes)
+    def _run_queued(self) -> None:
+        if self._queued_all:
+            self._queued_all = False
+            self._queued = None
+            self._schedule(1)
+        elif self._queued:
+            queued, self._queued = self._queued, None
+            self._schedule(1, queued)
+
+    def _store_box(self, player: str, found: tuple[dict, dict], stats: dict) -> None:
+        """Keep what a box said; mark what it no longer reports as « gone »."""
+        movies, episodes = found
+        box = self.boxes.get(player)
+        now = _stamp()
+        if box is None:
+            box = self.boxes[player] = _new_box()
+        else:
+            for prefix, old, new in (("m", box["movies"], movies), ("e", box["episodes"], episodes)):
+                for key in set(old) - set(new):
+                    box["gone"][f"{prefix}:{key}"] = now
+        for key in list(box["gone"]):
+            prefix, item = key.split(":", 1)
+            if item in (movies if prefix == "m" else episodes):
+                del box["gone"][key]  # watched or started again on this box
+        box.update(movies=movies, episodes=episodes, synced=dt_util.utcnow().isoformat(), stats=stats)
+
+    def _merge(self) -> tuple[dict, dict]:
+        """Merged status of every film and episode (the most recent source wins)."""
+        out: list[dict] = []
+        for prefix, table in (("m", "movies"), ("e", "episodes")):
+            candidates: dict[str, list[dict]] = {}
+            for box in self.boxes.values():
+                for key, entry in box[table].items():
+                    candidates.setdefault(key, []).append(entry)
+                for gone_key, when in box["gone"].items():
+                    if gone_key.startswith(prefix + ":"):
+                        candidates.setdefault(gone_key[2:], []).append({"w": 0, "l": when})
+            for man_key, entry in self.manual.items():
+                if man_key.startswith(prefix + ":"):
+                    candidates.setdefault(man_key[2:], []).append(entry)
+            merged = {}
+            for key, entries in candidates.items():
+                if (entry := merge_entries(entries)) is not None:
+                    merged[key] = entry
+            out.append(merged)
+        return out[0], out[1]
+
+    def _refresh(self) -> None:
+        """Merge again; save and tell the panel if something changed."""
+        self._prune()
+        new_movies, new_episodes = self._merge()
+        totals: dict[str, Any] = {"kodi_movies": 0, "kodi_episodes": 0, "unmatched_movies": 0,
+                                  "unmatched_episodes": 0, "unmatched_samples": []}
+        for box in self.boxes.values():
+            for key in totals:
+                value = box["stats"].get(key)
+                if isinstance(value, list):
+                    totals[key] = (totals[key] + value)[:10]
+                elif value:
+                    totals[key] += value
+        self.stats = {**totals, "boxes": {p: b["stats"] for p, b in self.boxes.items()}}
         changed = new_movies != self.movies or new_episodes != self.episodes
         self.movies, self.episodes = new_movies, new_episodes
-        self.updated = dt_util.utcnow().isoformat()
-        self.source = player
+        self._store.async_delay_save(self._data, 5)
         if changed:
             self.revision += 1
-            self._store.async_delay_save(self._data, 5)
             _LOGGER.info(
-                "Watched status from %s: %s films, %s episodes watched or started",
-                player,
-                len(new_movies),
-                len(new_episodes),
+                "Watched status from %s box(es): %s films, %s episodes watched or started",
+                len(self.boxes), len(new_movies), len(new_episodes),
             )
             self._prune_watchlists()
             self._on_change()
-        return True
 
-    def _match(self, movies: list[dict], episodes: list[dict]) -> tuple[dict, dict]:
+    def _prune(self) -> None:
+        """Forget old « gone » marks and Médiathèque changes, and unknown items."""
+        limit = (dt_util.now() - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
+        for table in [self.manual, *(b["gone"] for b in self.boxes.values())]:
+            for key in [k for k, v in table.items() if (v.get("l") if isinstance(v, dict) else v) < limit]:
+                del table[key]
+
+    def _match(self, movies: list[dict], episodes: list[dict]) -> tuple[tuple[dict, dict], dict]:
         """Kodi items -> library ids, by file name."""
         by_video: dict[str, str] = {}
         by_episode: dict[str, str] = {}
@@ -186,7 +365,9 @@ class KodiStatus:
             if item_id is None:
                 unmatched.append(file)
             elif entry := _entry(item):
-                out_movies[item_id] = entry
+                # the same film twice in one library: keep its most recent entry
+                if item_id not in out_movies or _rank(entry) > _rank(out_movies[item_id]):
+                    out_movies[item_id] = entry
         out_episodes: dict[str, dict] = {}
         unmatched_eps: list[str] = []
         for item in episodes:
@@ -194,58 +375,60 @@ class KodiStatus:
             if ep_id is None:
                 unmatched_eps.append(item.get("file", ""))
             elif entry := _entry(item):
-                out_episodes[ep_id] = entry
-        self.stats = {
+                if ep_id not in out_episodes or _rank(entry) > _rank(out_episodes[ep_id]):
+                    out_episodes[ep_id] = entry
+        stats = {
             "kodi_movies": len(movies),
             "kodi_episodes": len(episodes),
             "unmatched_movies": len(unmatched),
             "unmatched_episodes": len(unmatched_eps),
             "unmatched_samples": (unmatched[:5] + unmatched_eps[:5]),
         }
-        return out_movies, out_episodes
+        return (out_movies, out_episodes), stats
 
     async def async_set(self, item_id: str, episode_id: str | None, action: str) -> None:
-        """Reset the resume point, or mark as watched / unwatched, in Kodi."""
+        """Reset the resume point, or mark as watched / unwatched, on every box that is on."""
         node = self.library.nodes.get(item_id)
         if node is None:
             raise PlayError(L("Élément introuvable dans la médiathèque", "Item not found in the library"))
         if node["kind"] == "show" and not episode_id:
             raise PlayError(L("Choisis un épisode", "Pick an episode"))
-        player = self._source_player()
-        if player is None:
+        players = self._ready_players()
+        if not players:
             raise PlayError(L("Aucune box Kodi n'est allumée : il en faut une pour modifier la bibliothèque", "No Kodi device is on: one is needed to update the library"))
-        kind, kodi_id = await find_in_kodi(self.hass, player, node, episode_id)
-        now = dt_util.now().strftime("%Y-%m-%d %H:%M:%S")
+        now = _stamp()
         params: dict[str, Any] = {"resume": {"position": 0, "total": 0}}
         if action == "watched":
             params.update(playcount=1, lastplayed=now)
         elif action == "unwatched":
             params["playcount"] = 0
-        if kind == "movie":
-            await kodi_call(self.hass, player, "VideoLibrary.SetMovieDetails", movieid=kodi_id, **params)
-            table, key = self.movies, item_id
-        else:
-            await kodi_call(self.hass, player, "VideoLibrary.SetEpisodeDetails", episodeid=kodi_id, **params)
-            table, key = self.episodes, episode_id
-        # Update right away; the next sync confirms it.
-        entry = dict(table.get(key) or {})
-        entry.pop("p", None)
-        entry.pop("t", None)
+        done: list[str] = []
+        error: PlayError | None = None
+        for player in players:
+            try:
+                kind, kodi_id = await find_in_kodi(self.hass, player, node, episode_id)
+                if kind == "movie":
+                    await kodi_call(self.hass, player, "VideoLibrary.SetMovieDetails", movieid=kodi_id, **params)
+                else:
+                    await kodi_call(self.hass, player, "VideoLibrary.SetEpisodeDetails", episodeid=kodi_id, **params)
+                done.append(player)
+            except PlayError as err:
+                _LOGGER.info("%s: %s not applied on %s: %s", node["title"], action, player, err)
+                error = err
+        if not done and error is not None:
+            raise error
+        # Kept with its date: wins over what the boxes that are off remember.
+        key = f"m:{item_id}" if node["kind"] == "movie" else f"e:{episode_id}"
+        current = (self.movies.get(item_id) if node["kind"] == "movie" else self.episodes.get(episode_id)) or {}
         if action == "watched":
-            entry.update(w=1, l=now)
+            self.manual[key] = {"w": 1, "l": now}
         elif action == "unwatched":
-            entry["w"] = 0
-        if entry.get("w"):
-            table[key] = entry
-        else:
-            table.pop(key, None)
-        _LOGGER.info("%s: %s (%s)", node["title"], action, episode_id or item_id)
-        self.revision += 1
-        self._store.async_delay_save(self._data, 5)
-        if action == "watched":
-            self._prune_watchlists()
-        self._on_change()
-        self._schedule(5)
+            self.manual[key] = {"w": 0, "l": now}
+        else:  # reset: same watched state, no resume point
+            self.manual[key] = {"w": 1 if current.get("w") else 0, "l": now}
+        _LOGGER.info("%s: %s (%s) on %s", node["title"], action, episode_id or item_id, ", ".join(done))
+        self._refresh()
+        self._schedule(5, done)
 
     # ------------------------------------------------------------------
     # Derived views
@@ -317,6 +500,10 @@ class KodiStatus:
             "shows": shows,
             "updated": self.updated,
             "source": self.source,
+            "sources": {
+                player: {"synced": box["synced"], "movies": len(box["movies"]), "episodes": len(box["episodes"])}
+                for player, box in self.boxes.items()
+            },
             "revision": self.revision,
             "stats": self.stats,
         }
@@ -367,7 +554,8 @@ class KodiStatus:
                 return
             if new is not None and new.state in ("playing", "paused"):
                 return
-            self._schedule(AFTER_STOP_DELAY)
+            # this box first: it is the one whose status just changed
+            self._schedule(AFTER_STOP_DELAY, [event.data["entity_id"]])
 
         async def _periodic(_now: Any) -> None:
             await self.async_sync()
@@ -387,15 +575,27 @@ class KodiStatus:
         return _unsub
 
     @callback
-    def _schedule(self, delay: float) -> None:
+    def _schedule(self, delay: float, players: Iterable[str] | None = None) -> None:
+        """Read some boxes (or every box) after a delay; calls add up until it runs."""
         if self._pending_unsub:
             self._pending_unsub()
+            if self._pending_players is not None and players is not None:
+                players = self._pending_players | set(players)
+            else:
+                players = None
+        self._pending_players = set(players) if players is not None else None
 
         async def _run(_now: Any) -> None:
             self._pending_unsub = None
-            await self.async_sync()
+            only, self._pending_players = self._pending_players, None
+            await self.async_sync(only)
 
         self._pending_unsub = async_call_later(self.hass, delay, _run)
+
+    @callback
+    def async_library_changed(self, player: str | None) -> None:
+        """A box reports a change in its library (e.g. marked as watched without playing)."""
+        self._schedule(AFTER_CHANGE_DELAY, [player] if player else None)
 
     async def async_flush(self) -> None:
         await self._store.async_save(self._data())
