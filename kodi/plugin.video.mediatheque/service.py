@@ -17,11 +17,12 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import greetings, haapi, homeprops, upnext
+from resources.lib import fiche, greetings, haapi, homeprops, upnext
 
 PERIOD = 30 * 60
 WARM = 15  # seconds during which every home row is shown so that it loads
 NOTIFY_DELAY = 5  # seconds: several library changes in a row are sent once
+BROWSE_WAIT = 20  # seconds during which a list asked by a fiche may still open
 
 
 def bump():
@@ -48,9 +49,10 @@ def notify_ha():
         try:
             ha = haapi.from_settings(timeout=5)
             if ha.configured:
-                ha.library_changed()
+                answer = ha.library_changed()
+                xbmc.log("[plugin.video.mediatheque] library changed, Home Assistant told: %s" % (answer,), xbmc.LOGINFO)
         except Exception as err:  # noqa: BLE001 - Home Assistant may be away
-            xbmc.log("[plugin.video.mediatheque] library_changed: %s" % err, xbmc.LOGDEBUG)
+            xbmc.log("[plugin.video.mediatheque] library_changed: %s" % err, xbmc.LOGWARNING)
     threading.Thread(target=run, daemon=True).start()
 
 
@@ -62,6 +64,7 @@ class Monitor(xbmc.Monitor):
             bump()
         if method in ("VideoLibrary.OnUpdate", "VideoLibrary.OnRemove"):
             self.changed = time.time()
+            xbmc.log("[plugin.video.mediatheque] %s %s" % (method, data), xbmc.LOGINFO)
 
     def onSettingsChanged(self):  # noqa: N802
         win = xbmcgui.Window(10000)
@@ -112,6 +115,25 @@ def sync_keymap():
         xbmc.executebuiltin("Action(reloadkeymaps)")
 
 
+def open_pending_list(home):
+    """A list asked by a fiche (see fiche.browse), opened once no dialog is in the way."""
+    pending = home.getProperty(fiche.BROWSE_PROPERTY)
+    if not pending:
+        return
+    stamp, _, url = pending.partition("|")
+    try:
+        too_old = time.time() - int(stamp) > BROWSE_WAIT
+    except ValueError:
+        too_old = True
+    if too_old or not url:
+        home.clearProperty(fiche.BROWSE_PROPERTY)
+        return
+    if xbmc.getCondVisibility("System.HasActiveModalDialog"):
+        return
+    home.clearProperty(fiche.BROWSE_PROPERTY)
+    fiche.open_list(url)
+
+
 def refresh_home():
     """Categories, user and errors for the home screen of the Médiathèque skin."""
     try:
@@ -130,12 +152,17 @@ if __name__ == "__main__":
     home = xbmcgui.Window(10000)
     was_home, last_period = True, greetings.period(datetime.datetime.now())
     while not monitor.abortRequested():
-        if tick % 10 == 0:
+        tick += 1
+        open_pending_list(home)
+        if monitor.waitForAbort(0.25):
+            break
+        if tick % 8:
+            continue  # the rest every 2 seconds
+        if tick % 80 == 8:
             try:
                 sync_keymap()
             except Exception as err:  # noqa: BLE001
                 xbmc.log("[plugin.video.mediatheque] keymap: %s" % err, xbmc.LOGWARNING)
-        tick += 1
         # new greeting each time the home screen comes back, and when the time of day changes
         on_home = xbmc.getCondVisibility("Window.IsActive(home)")
         period = greetings.period(datetime.datetime.now())
@@ -148,8 +175,6 @@ if __name__ == "__main__":
         warm = home.getProperty("mediatheque.warm")
         if warm and time.time() - int(warm) > WARM:
             home.clearProperty("mediatheque.warm")
-        if monitor.waitForAbort(2):
-            break
         if monitor.changed and time.time() - monitor.changed >= NOTIFY_DELAY:
             monitor.changed = 0.0
             notify_ha()

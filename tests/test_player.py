@@ -40,5 +40,29 @@ async def main():
     assert u == "nfs://192.168.5.20/Multimedia/Films (A-I)/films (a-i)/Abyss (1989)/Abyss (1989).mkv" or u.endswith("Films (A-I)/Abyss (1989)/Abyss (1989).mkv"), u
     print("url", u)
     assert await player._file_url(None, "x", "Music/CD/X", "a.mp3") is None
+    # kodi_send: methods answering « OK » (no result event) wait for the action itself
+    sent = []
+    async def async_call(domain, service, data, blocking=False):
+        sent.append((domain, service, data, blocking))
+    hass = types.SimpleNamespace(services=types.SimpleNamespace(async_call=async_call))
+    await player.kodi_send(hass, "media_player.k", "VideoLibrary.SetMovieDetails", movieid=3, playcount=1)
+    assert sent == [("kodi", "call_method", {"entity_id": "media_player.k", "method": "VideoLibrary.SetMovieDetails",
+                                              "movieid": 3, "playcount": 1}, True)], sent
+    async def slow(*a, **k):
+        await asyncio.sleep(5)
+    hass.services.async_call = slow
+    try:
+        await player.kodi_send(hass, "media_player.k", "VideoLibrary.SetMovieDetails", timeout=0.05, movieid=3)
+        raise AssertionError("no timeout")
+    except player.PlayError:
+        pass
+    async def refused(*a, **k):
+        raise HAErr("invalid params")
+    hass.services.async_call = refused
+    try:
+        await player.kodi_send(hass, "media_player.k", "VideoLibrary.SetMovieDetails", movieid=3)
+        raise AssertionError("no error")
+    except player.PlayError as err:
+        assert "invalid params" in str(err)
     print("OK")
 asyncio.run(main())

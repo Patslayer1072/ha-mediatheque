@@ -5,6 +5,7 @@ Buttons: Lire / Reprendre, Depuis le début, Bande-annonce, Épisodes (series),
 Ajouter à / Retirer de « À voir » (list of this box, one click).
 Saga films open their own fiche; a person opens their filmography.
 """
+import time
 import urllib.parse
 
 import xbmc
@@ -275,11 +276,47 @@ def _play(play, from_start=False):
     xbmc.Player().play(play["path"], li)
 
 
-def _browse(url):
+def wait_dialogs(seconds=3.0):
+    """Wait for the dialogs that are closing (the fiche, Kodi's info screen…).
+
+    Kodi refuses to open a window while a modal dialog is still on screen,
+    even during its closing animation ("Activate of window refused because
+    there are active modal dialogs"): the list would not open.
+    """
+    monitor = xbmc.Monitor()
+    waited = 0.0
+    while waited < seconds and xbmc.getCondVisibility("System.HasActiveModalDialog"):
+        if monitor.waitForAbort(0.1):
+            return
+        waited += 0.1
+
+
+BROWSE_PROPERTY = "mediatheque.browse"
+
+
+def open_list(url):
+    """Open a list of the add-on now: in the Videos window, opened if needed."""
     if xbmc.getCondVisibility("Window.IsActive(videos)"):
         xbmc.executebuiltin("Container.Update(%s)" % url)
     else:
         xbmc.executebuiltin("ActivateWindow(Videos,\"%s\",return)" % url)
+
+
+def browse(url):
+    """Open a list of the add-on once the dialogs on screen are closed.
+
+    Run from a fiche opened by a click, the add-on is itself behind a modal
+    dialog of Kodi that only closes when it ends: the list cannot open from
+    here. The add-on's service opens it as soon as nothing is in the way.
+    """
+    wait_dialogs(0.5)
+    if not xbmc.getCondVisibility("System.HasActiveModalDialog"):
+        open_list(url)
+        return
+    xbmcgui.Window(10000).setProperty(BROWSE_PROPERTY, "%d|%s" % (int(time.time()), url))
+
+
+_browse = browse
 
 
 def open_fiche(plugin, item_id):

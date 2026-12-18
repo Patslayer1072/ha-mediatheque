@@ -812,7 +812,9 @@ class Plugin(object):
         labels = ["%s  [COLOR grey](réalisation)[/COLOR]" % p if p in (item.get("directors") or []) else p for p in people]
         choice = xbmcgui.Dialog().select("Filmographie de…", labels)
         if choice >= 0:
-            xbmc.executebuiltin("Container.Update(%s)" % self.url(mode="items", person=people[choice], sort="year", desc="1"))
+            from . import fiche  # noqa: PLC0415
+
+            fiche.browse(self.url(mode="items", person=people[choice], sort="year", desc="1"))
 
     def do_cast(self):
         """Directors and actors of an item, for the cast row of Kodi's own info screen.
@@ -848,13 +850,10 @@ class Plugin(object):
             name = people[choice]
         if not name:
             return
-        url = self.url(mode="items", person=name, sort="year", desc="1")
+        from . import fiche  # noqa: PLC0415
+
         xbmc.executebuiltin("Dialog.Close(movieinformation,true)")
-        xbmc.sleep(150)
-        if xbmc.getCondVisibility("Window.IsActive(videos)"):
-            xbmc.executebuiltin("Container.Update(%s)" % url)
-        else:
-            xbmc.executebuiltin("ActivateWindow(Videos,%s,return)" % url)
+        fiche.browse(self.url(mode="items", person=name, sort="year", desc="1"))
 
     def do_test(self):
         try:

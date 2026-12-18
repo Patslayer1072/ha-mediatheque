@@ -27,6 +27,7 @@ Pairing (no authentication: the request must be approved in the options):
 from __future__ import annotations
 
 from http import HTTPStatus
+import logging
 from typing import Any
 
 from aiohttp import web
@@ -39,6 +40,8 @@ from . import kodiapi
 from .kodisync import player_for_address
 from .const import NAME, VERSION
 from .i18n import L
+
+_LOGGER = logging.getLogger(__name__)
 
 API_URL = "/api/mediatheque/kodi"
 KEY_HEADER = "X-Mediatheque-Key"
@@ -258,6 +261,10 @@ class MediathequeKodiView(_Base):
             # A box reports a change in its own Kodi library (e.g. a film marked
             # as watched without playing it): read that box again soon.
             player = await player_for_address(self.hass, library.players, request.remote)
+            _LOGGER.debug(
+                "library_changed from %s (%s): %s",
+                caller.box["name"] if caller.box else "a user", request.remote, player,
+            )
             library.kodi.async_library_changed(player)
             return self.json({"player": player})
         if endpoint != "watchlist":
