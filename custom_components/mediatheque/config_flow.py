@@ -160,7 +160,7 @@ class MediathequeOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         set_language(self.hass.config.language)
-        return self.async_show_menu(step_id="init", menu_options=["settings", "kodi_pair", "kodi_boxes"])
+        return self.async_show_menu(step_id="init", menu_options=["settings", "kodi_pair", "kodi_boxes", "artwork_key"])
 
     def _library(self) -> Any:
         return getattr(self.config_entry, "runtime_data", None)
@@ -220,6 +220,9 @@ class MediathequeOptionsFlow(OptionsFlow):
             return self.async_abort(reason="kodi_no_boxes")
         if user_input is not None:
             removed = library.boxes.remove(user_input.get("revoke", []))
+            if removed:
+                # the revoked boxes also knew the artwork key
+                library.rotate_token()
             return self.async_abort(reason="kodi_removed", description_placeholders={"count": str(removed)})
 
         def label(box: dict) -> str:
@@ -238,6 +241,16 @@ class MediathequeOptionsFlow(OptionsFlow):
             ),
             description_placeholders={"count": str(len(boxes))},
         )
+
+    async def async_step_artwork_key(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Replace the artwork key: all artwork URLs handed out so far stop working."""
+        library = self._library()
+        if library is None:
+            return self.async_abort(reason="not_loaded")
+        if user_input is not None:
+            library.rotate_token()
+            return self.async_abort(reason="artwork_key_rotated")
+        return self.async_show_form(step_id="artwork_key", data_schema=vol.Schema({}))
 
     async def async_step_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         options = self.config_entry.options

@@ -11,7 +11,7 @@ from aiohttp import web
 import voluptuous as vol
 
 from homeassistant.components import frontend, panel_custom, websocket_api
-from homeassistant.components.http import HomeAssistantView, StaticPathConfig
+from homeassistant.components.http import KEY_AUTHENTICATED, HomeAssistantView, StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, callback
@@ -203,8 +203,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: MediathequeConfigEntry)
 class MediathequeImageView(HomeAssistantView):
     """Serve posters, fanart and thumbnails.
 
-    ``<img>`` tags cannot send the auth header, so access is checked with a
-    per-installation token handed out to logged-in users over the websocket.
+    ``<img>`` tags cannot send the auth header, so access is checked with an
+    artwork token handed out to logged-in users over the websocket and to the
+    paired Kodi boxes. The token is replaced when a box is revoked or an admin
+    regenerates it (options). A path signed by Home Assistant (``authSig``,
+    used in the ``mediatheque_new_media`` event) is accepted too.
     """
 
     url = IMAGE_URL + "/{entry_id}/{item_id}/{art}"
@@ -220,9 +223,10 @@ class MediathequeImageView(HomeAssistantView):
         library = get_library(self.hass, entry_id)
         if library is None:
             return web.Response(status=404)
-        token = request.query.get("t", "")
-        if not token or not hmac.compare_digest(token, library.token):
-            return web.Response(status=403)
+        if not request.get(KEY_AUTHENTICATED):  # not a signed path
+            token = request.query.get("t", "")
+            if not token or not hmac.compare_digest(token, library.token):
+                return web.Response(status=403)
         rel = library.art_rel_path(item_id, art)
         if not rel:
             return web.Response(status=404)

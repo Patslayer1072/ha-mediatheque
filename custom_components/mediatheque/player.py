@@ -137,30 +137,13 @@ async def _open(hass: HomeAssistant, entity_id: str, item: dict) -> None:
             unsub()
 
 
-def _kodi_client(hass: HomeAssistant, entity_id: str) -> Any:
-    """The Kodi integration's own JSON-RPC client for a player, if reachable.
-
-    Calling it directly returns the result without going through the event
-    bus (whose events the recorder would store, which matters for the large
-    library queries of the watched-status sync).
-    """
-    component = hass.data.get("entity_components", {}).get("media_player")
-    entity = component.get_entity(entity_id) if component else None
-    client = getattr(entity, "_kodi", None)
-    return client if client is not None and hasattr(client, "call_method") else None
-
-
 async def kodi_call(
     hass: HomeAssistant, entity_id: str, method: str, timeout: float = CALL_TIMEOUT, **params: Any
 ) -> Any:
-    """Call a Kodi JSON-RPC method and return its result."""
-    if (client := _kodi_client(hass, entity_id)) is not None:
-        try:
-            return await asyncio.wait_for(client.call_method(method, **params), timeout)
-        except TimeoutError as err:
-            raise PlayError(L(f"Kodi ne répond pas ({method})", f"Kodi is not responding ({method})")) from err
-        except Exception as err:  # noqa: BLE001 - jsonrpc errors of all kinds
-            raise PlayError(L(f"Kodi : {method} a échoué ({err})", f"Kodi: {method} failed ({err})")) from err
+    """Call a Kodi JSON-RPC method through the public ``kodi.call_method`` action.
+
+    The answer arrives as a ``kodi_call_method_result`` event.
+    """
     loop = hass.loop
     future: asyncio.Future = loop.create_future()
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.12.3 – 2026-12
+- Kodi calls go only through the Kodi integration's public `kodi.call_method` action (the
+  integration's internal client is no longer used). The watched-status sync reads the Kodi
+  library in pages of 100 items, so each `kodi_call_method_result` event stays small.
+- Artwork key: regenerated automatically when a Kodi box is revoked, and on demand with
+  **Configure → Regenerate the artwork key**. Every image address handed out before stops
+  working; the panel and the paired boxes switch to the new key by themselves.
+- `mediatheque_new_media` event: `image` is now a poster address signed by Home Assistant,
+  valid for 24 hours, instead of an address containing the artwork key.
+
 ## 1.12.2 – 2026-12
 - Bundled Kodi add-ons: plugin 1.5.0 and skin 1.3.0. The home screen shows a phrase under the
   greeting: classic, quotes, funny lines (time of day, weekday, season, real library figures)

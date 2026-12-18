@@ -27,7 +27,8 @@
         "menu_options": {
           "settings": "Library settings",
           "kodi_pair": "Pair a Kodi box",
-          "kodi_boxes": "Paired Kodi boxes"
+          "kodi_boxes": "Paired Kodi boxes",
+          "artwork_key": "Regenerate the artwork key"
         }
       },
       "settings": {
@@ -66,10 +67,14 @@
       },
       "kodi_boxes": {
         "title": "Paired Kodi boxes",
-        "description": "{count} paired box(es). Tick the ones that must lose access to the library (they will have to be paired again).",
+        "description": "{count} paired box(es). Tick the ones that must lose access to the library (they will have to be paired again). The artwork key is regenerated at the same time.",
         "data": {
           "revoke": "Revoke access"
         }
+      },
+      "artwork_key": {
+        "title": "Regenerate the artwork key",
+        "description": "Posters and backdrops are served with a key that the panel, the media browser and the paired Kodi boxes receive in their image addresses. Regenerating it makes every address handed out so far stop working (old notifications, a box that was revoked or a copied link). The panel and the paired boxes get the new key by themselves; Kodi downloads the images again once. The key is also regenerated automatically when a box is revoked."
       }
     },
     "error": {
@@ -79,7 +84,8 @@
       "kodi_paired": "The box “{name}” is paired: it sets itself up within a few seconds.",
       "kodi_removed": "{count} box(es) lost access.",
       "kodi_no_boxes": "No Kodi box is paired yet.",
-      "not_loaded": "The library is not loaded."
+      "not_loaded": "The library is not loaded.",
+      "artwork_key_rotated": "New artwork key in use. Old image addresses no longer work."
     }
   },
   "entity": {

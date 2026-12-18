@@ -81,6 +81,18 @@ arrière-plan : quelques minutes pour plusieurs milliers d'éléments.
 | Inclure l'index dans les sauvegardes | Désactivé (recommandé), voir [Sauvegardes](#sauvegardes). |
 | Catégorie · *dossier* | Une ligne par dossier de premier niveau pour regrouper ses éléments sous une catégorie (ex. `Enfants`, `Concerts`). *Automatique* = Films, Séries ou Musique selon le type. |
 
+Le même menu propose aussi **Associer une box Kodi**, **Box Kodi associées** (retirer une
+box) et **Régénérer la clé des images**.
+
+### Clé des images
+
+Les affiches et fonds sont servis avec une clé incluse dans leur adresse (une balise image
+ne peut pas envoyer d'identifiants). Le panneau, le navigateur multimédia et les box Kodi
+associées la reçoivent automatiquement. **Régénérer la clé des images** la remplace : toutes
+les adresses d'images données avant ne fonctionnent plus, et le panneau et les box passent
+d'eux-mêmes à la nouvelle. La clé est aussi régénérée automatiquement quand une box Kodi est
+retirée.
+
 ## Lecture sur Kodi
 
 Quand tu appuies sur **▶ Lire**, Médiathèque lance le script de préparation de la pièce
@@ -238,6 +250,8 @@ kind: movie            # movie | show | album
 - `mediatheque.scan` : rescanne tout ou un dossier (`path: "Séries/Breaking Bad"`), `full: true` pour tout relire.
 - `mediatheque.play` : lance un élément sur un Kodi.
 - Événement `mediatheque_new_media` : `title`, `kind`, `section`, `year`, `image`, `new_episodes`, `is_new`.
+  `image` est une adresse d'affiche signée par Home Assistant, valable 24 heures (sans la clé
+  des images) : elle peut être envoyée dans une notification.
 
 ## Sauvegardes
 
@@ -245,7 +259,7 @@ L'index du catalogue peut peser plusieurs dizaines de Mo et se reconstruit à to
 par un scan. Il est donc gardé dans `<config>/.cache/mediatheque`, que Home Assistant OS
 exclut de ses sauvegardes, avec les miniatures des affiches. Après une restauration, la
 médiathèque est simplement rescannée. Les listes « À voir », l'état vu / en cours et le
-jeton des images restent dans `.storage` et sont sauvegardés.
+la clé des images restent dans `.storage` et sont sauvegardés.
 
 ## Licence
 

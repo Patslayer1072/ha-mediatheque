@@ -27,7 +27,8 @@
         "menu_options": {
           "settings": "Réglages de la médiathèque",
           "kodi_pair": "Associer une box Kodi",
-          "kodi_boxes": "Box Kodi associées"
+          "kodi_boxes": "Box Kodi associées",
+          "artwork_key": "Régénérer la clé des images"
         }
       },
       "settings": {
@@ -66,10 +67,14 @@
       },
       "kodi_boxes": {
         "title": "Box Kodi associées",
-        "description": "{count} box associée(s). Cochez celles qui ne doivent plus accéder à la Médiathèque (il faudra les associer à nouveau).",
+        "description": "{count} box associée(s). Cochez celles qui ne doivent plus accéder à la Médiathèque (il faudra les associer à nouveau). La clé des images est régénérée en même temps.",
         "data": {
           "revoke": "Retirer l'accès"
         }
+      },
+      "artwork_key": {
+        "title": "Régénérer la clé des images",
+        "description": "Les affiches et fonds sont servis avec une clé que le panneau, le navigateur multimédia et les box Kodi associées reçoivent dans l'adresse des images. La régénérer rend inutilisables toutes les adresses données jusqu'ici (anciennes notifications, box retirée, lien copié). Le panneau et les box associées reçoivent la nouvelle clé d'eux-mêmes ; Kodi retélécharge les images une fois. La clé est aussi régénérée automatiquement quand une box est retirée."
       }
     },
     "error": {
@@ -79,7 +84,8 @@
       "kodi_paired": "La box « {name} » est associée : elle se configure toute seule dans quelques secondes.",
       "kodi_removed": "{count} box ont perdu l'accès.",
       "kodi_no_boxes": "Aucune box Kodi n'est associée pour le moment.",
-      "not_loaded": "La médiathèque n'est pas chargée."
+      "not_loaded": "La médiathèque n'est pas chargée.",
+      "artwork_key_rotated": "Nouvelle clé des images en service. Les anciennes adresses d'images ne fonctionnent plus."
     }
   },
   "entity": {

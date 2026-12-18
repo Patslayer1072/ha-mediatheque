@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+from datetime import datetime, timedelta
 import hashlib
 import logging
 import os
 import secrets
 from typing import Any
 
+from homeassistant.components.http.auth import async_sign_path
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -43,6 +44,8 @@ from .watchlist import Watchlists
 from .scanner import INDEX_VERSION, LOOSE_SUFFIX, normalize, Patch, Scanner, Updater, flatten_item, new_items
 
 _LOGGER = logging.getLogger(__name__)
+
+SIGNED_URL_HOURS = 24  # lifetime of the artwork URL sent in mediatheque_new_media
 
 LEAF_KINDS = ("movie", "show", "album")
 
@@ -108,6 +111,19 @@ class MediathequeLibrary:
     @callback
     def _schedule_save(self) -> None:
         self._store.async_delay_save(self._data_to_save, 15)
+
+    @callback
+    def rotate_token(self) -> None:
+        """Replace the artwork token: every URL handed out so far stops working.
+
+        Called when a Kodi box is revoked, and from the options (Regenerate the
+        artwork key). The panel and the boxes get new URLs on their next request.
+        """
+        self.token = secrets.token_urlsafe(24)
+        self._changed()
+        self._store.async_delay_save(self._data_to_save, 0)
+        self._notify()
+        _LOGGER.info("Artwork key regenerated")
 
     async def async_flush(self) -> None:
         """Write pending changes (on unload)."""
@@ -282,7 +298,7 @@ class MediathequeLibrary:
                 "section": node.get("section"),
                 "artist": node.get("artist"),
                 "plot": node.get("plot"),
-                "image": self.image_url(node, "poster", 480) if node.get("art", {}).get("poster") else None,
+                "image": self.signed_image_url(node, "poster", 480) if node.get("art", {}).get("poster") else None,
                 "new_episodes": [
                     f"S{ep['season']:02d}E{ep.get('episode') or 0:02d} – {ep['title']}"
                     for ep in entry["new_episodes"]
@@ -496,14 +512,29 @@ class MediathequeLibrary:
     # Artwork
     # ------------------------------------------------------------------
 
-    def image_url(self, node: dict, art: str, width: int | None = None) -> str:
-        url = (
-            f"{IMAGE_URL}/{self.entry.entry_id}/{node['id']}/{art}"
-            f"?t={self.token}&v={self.version_tag(node)}"
-        )
+    def _image_path(self, node: dict, art: str, width: int | None) -> str:
+        url = f"{IMAGE_URL}/{self.entry.entry_id}/{node['id']}/{art}?v={self.version_tag(node)}"
         if width:
             url += f"&w={width}"
         return url
+
+    def image_url(self, node: dict, art: str, width: int | None = None) -> str:
+        """Artwork URL for the panel, the media browser and the paired Kodi boxes."""
+        return f"{self._image_path(node, art, width)}&t={self.token}"
+
+    @callback
+    def signed_image_url(self, node: dict, art: str, width: int | None = None) -> str:
+        """Artwork URL valid for a limited time, without the artwork token.
+
+        Used in the ``mediatheque_new_media`` event, whose data people forward
+        to notification services.
+        """
+        return async_sign_path(
+            self.hass,
+            self._image_path(node, art, width),
+            timedelta(hours=SIGNED_URL_HOURS),
+            use_content_user=True,
+        )
 
     def art_rel_path(self, item_id: str, art: str) -> str | None:
         """Relative path of an artwork. ``art`` is poster/fanart/logo, sN or e<id>."""

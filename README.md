@@ -87,6 +87,17 @@ the sidebar.
 | Include the index in backups | Off (recommended): see [Backups](#backups). |
 | Category · *folder* | One line per top-level folder: put its items under a category of your choice (e.g. `Kids`, `Concerts`). *Automatic* = Movies, TV shows or Music, by type. |
 
+The same menu also has **Pair a Kodi box**, **Paired Kodi boxes** (revoke a box) and
+**Regenerate the artwork key**.
+
+### Artwork key
+
+Posters and backdrops are served with a key included in their addresses (image tags cannot
+send a login). The panel, the media browser and the paired Kodi boxes get it automatically.
+**Regenerate the artwork key** replaces it: every image address handed out before stops
+working, and the panel and boxes switch to the new one by themselves. The key is also
+regenerated automatically whenever a Kodi box is revoked.
+
 ## Playing on Kodi
 
 Add your Kodi players in the options. When you press **▶ Play**, Médiathèque:
@@ -256,6 +267,8 @@ kind: movie            # movie | show | album: open on the first category of tha
 
 `mediatheque_new_media` is fired for each new movie, show, album or new episodes:
 `title`, `kind`, `section`, `year`, `image`, `new_episodes`, `is_new`.
+`image` is a poster address signed by Home Assistant and valid for 24 hours (it does not
+contain the artwork key), so it can be sent to notification services.
 
 ```yaml
 triggers:
@@ -299,7 +312,7 @@ The catalogue index can weigh tens of MB for a big library, and it can be rebuil
 time by a scan. It is therefore kept in `<config>/.cache/mediatheque`, which Home
 Assistant OS leaves out of its backups, together with the poster thumbnails. After a
 restore, the library is simply rescanned. The “To watch” lists, the watched status and
-the image token stay in `.storage` and are backed up. Turn on *Include the index in
+the artwork key stay in `.storage` and are backed up. Turn on *Include the index in
 backups* if you prefer to keep everything.
 
 ## Troubleshooting
