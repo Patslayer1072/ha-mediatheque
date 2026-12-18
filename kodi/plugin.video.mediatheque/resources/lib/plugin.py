@@ -814,6 +814,48 @@ class Plugin(object):
         if choice >= 0:
             xbmc.executebuiltin("Container.Update(%s)" % self.url(mode="items", person=people[choice], sort="year", desc="1"))
 
+    def do_cast(self):
+        """Directors and actors of an item, for the cast row of Kodi's own info screen.
+
+        Kodi's info screen searches its own library when a name is clicked,
+        which finds nothing for the Médiathèque: this list opens the
+        person's films in the Médiathèque instead (mode=person).
+        """
+        item = self.ha.item(self.params["id"])
+        directors = item.get("directors") or []
+        items = []
+        for name in list(dict.fromkeys(directors + (item.get("actors") or []))):
+            li = xbmcgui.ListItem(name, "Réalisation" if name in directors else "", offscreen=True)
+            li.setArt({"icon": "DefaultActor.png"})
+            li.setProperty("IsPlayable", "false")
+            items.append((self.url(mode="person", name=name), li, False))
+        self.end(items, cache=False)
+
+    def do_person(self):
+        """Films of a person (from Kodi's own info screen): closes it and opens the list."""
+        name = self.params.get("name")
+        if not name and self.params.get("id"):
+            item = self.ha.item(self.params["id"])
+            people = item.get("directors") if self.params.get("role") == "director" else item.get("actors")
+            people = list(dict.fromkeys(people or []))
+            if not people:
+                return
+            choice = 0
+            if len(people) > 1:
+                choice = xbmcgui.Dialog().select("Filmographie de…", people)
+                if choice < 0:
+                    return
+            name = people[choice]
+        if not name:
+            return
+        url = self.url(mode="items", person=name, sort="year", desc="1")
+        xbmc.executebuiltin("Dialog.Close(movieinformation,true)")
+        xbmc.sleep(150)
+        if xbmc.getCondVisibility("Window.IsActive(videos)"):
+            xbmc.executebuiltin("Container.Update(%s)" % url)
+        else:
+            xbmc.executebuiltin("ActivateWindow(Videos,%s,return)" % url)
+
     def do_test(self):
         try:
             info = self.ha.info()

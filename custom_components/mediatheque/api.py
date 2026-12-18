@@ -16,6 +16,7 @@ see kodiboxes.py) or a Home Assistant access token (``Authorization: Bearer``).
     GET  /api/mediatheque/kodi/genres?category=&q=&categories=
     GET  /api/mediatheque/kodi/watchlist
     POST /api/mediatheque/kodi/watchlist   {"item_id", "add", "user_id"?}
+    POST /api/mediatheque/kodi/library_changed     (box key) → its watched status is read again
 
 Pairing (no authentication: the request must be approved in the options):
 
@@ -35,6 +36,7 @@ from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
 from . import kodiapi
+from .kodisync import player_for_address
 from .const import NAME, VERSION
 from .i18n import L
 
@@ -252,6 +254,12 @@ class MediathequeKodiView(_Base):
         caller = await self._caller(request, library)
         if caller is None:
             return self._unauthorized()
+        if endpoint == "library_changed":
+            # A box reports a change in its own Kodi library (e.g. a film marked
+            # as watched without playing it): read that box again soon.
+            player = await player_for_address(self.hass, library.players, request.remote)
+            library.kodi.async_library_changed(player)
+            return self.json({"player": player})
         if endpoint != "watchlist":
             return self.json_message("Not found", HTTPStatus.NOT_FOUND)
         try:

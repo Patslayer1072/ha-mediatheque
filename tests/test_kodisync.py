@@ -70,7 +70,7 @@ async def main():
     kodisync.kodi_call = set_call; player.kodi_call = set_call
     nodes["m1"]["path"] = "Films/Inception (2010)"; nodes["s1"]["path"] = "Séries/Dark"
     k.movies = {"m1": {"w": 0, "p": 600, "t": 7000, "l": "2026-11-23 21:00:00"}}
-    k._schedule = lambda d: None
+    k._schedule = lambda *a, **kw: None
     await k.async_set("m1", None, "reset")
     assert calls[-1] == ("VideoLibrary.SetMovieDetails", {"movieid": 42, "resume": {"position": 0, "total": 0}}), calls[-1]
     assert "m1" not in k.movies
@@ -92,5 +92,148 @@ async def main():
     got = await k._get_all("media_player.k", "VideoLibrary.GetMovies", "movies")
     assert len(got) == 250 and [p["start"] for p in pages] == [0, 100, 200], pages
     print("summary keys", sorted(k.summary()))
+    await multi_box()
     print("OK")
+
+
+# ---------------------------------------------------------------------------
+# Several boxes, each with its own Kodi library: the most recent wins.
+# ---------------------------------------------------------------------------
+
+def movie(name, playcount=0, pos=0, total=0, last=""):
+    return {"file": f"smb://nas/Films/{name}", "playcount": playcount,
+            "resume": {"position": pos, "total": total}, "lastplayed": last}
+
+
+async def multi_box():
+    clock = {"now": dt.datetime(2026, 12, 15, 20, 0)}
+    kodisync.dt_util.now = lambda: clock["now"]
+    salon, pc, amis = "media_player.kodi_salon", "media_player.kodi_pc", "media_player.kodi_amis"
+    on = {salon, pc}
+    libs = {
+        salon: {"movies": [movie("Inception (2010).mkv", playcount=1, last="2026-12-01 20:00:00")], "episodes": []},
+        pc: {"movies": [movie("Inception (2010).mkv", pos=1800, total=8000, last="2026-12-05 21:00:00"),
+                        movie("Avatar (2009).mkv", playcount=1, last="2026-11-10 20:00:00")], "episodes": []},
+        amis: {"movies": [], "episodes": []},
+    }
+    reads = []
+
+    async def call(h, entity, method, timeout=0, limits=None, **p):
+        if method == "VideoLibrary.GetMovies" and "or" in p.get("filter", {}):
+            reads.append(entity)
+            return {"movies": list(libs[entity]["movies"]), "limits": {"total": len(libs[entity]["movies"])}}
+        if method == "VideoLibrary.GetEpisodes" and "or" in p.get("filter", {}):
+            return {"episodes": [], "limits": {"total": 0}}
+        if method == "VideoLibrary.GetMovies":  # find_in_kodi
+            name = p["filter"]["value"] if "filter" in p else ""
+            return {"movies": [{"movieid": 1, "file": "smb://nas/Films/" + name}]}
+        return "OK"
+
+    kodisync.kodi_call = call
+    player.kodi_call = call
+    states = types.SimpleNamespace(get=lambda e: types.SimpleNamespace(state="idle" if e in on else "off"))
+    h = types.SimpleNamespace(states=states)
+    lib2 = types.SimpleNamespace(nodes=nodes, players=[salon, pc, amis], default_player=salon,
+                                 entry=types.SimpleNamespace(entry_id="E2"),
+                                 watchlists=types.SimpleNamespace(lists={}, set=lambda *a: None))
+    changes = []
+    k = kodisync.KodiStatus(h, lib2, lambda: changes.append(1))
+    scheduled = []
+    k._schedule = lambda delay, players=None: scheduled.append((delay, players and sorted(players)))
+
+    # 1. both boxes on: Inception watched on the salon (1 Dec), restarted on the PC (5 Dec) -> in progress
+    assert await k.async_sync()
+    assert reads == [salon, pc], reads  # every box that is on, the default one first
+    assert k.movies["m1"] == {"w": 0, "p": 1800, "t": 8000, "l": "2026-12-05 21:00:00"}, k.movies
+    assert k.movies["m2"]["w"] == 1  # Avatar, only known by the PC
+    assert set(k.summary()["sources"]) == {salon, pc}
+
+    # 2. the PC is off: its last answer is kept
+    on.discard(pc)
+    reads.clear()
+    libs[salon]["movies"] = [movie("Inception (2010).mkv", playcount=1, last="2026-12-01 20:00:00")]
+    assert await k.async_sync()
+    assert reads == [salon] and k.movies["m2"]["w"] == 1 and k.movies["m1"].get("p") == 1800, k.movies
+
+    # 3. Inception finished later on the salon -> watched wins over the PC's older resume point
+    libs[salon]["movies"] = [movie("Inception (2010).mkv", playcount=2, last="2026-12-10 22:00:00")]
+    await k.async_sync()
+    assert k.movies["m1"] == {"w": 1, "l": "2026-12-10 22:00:00"}, k.movies["m1"]
+
+    # 4. marked unwatched in Kodi on the salon: it disappears from its answer -> « gone », dated now
+    libs[salon]["movies"] = []
+    await k.async_sync()
+    assert "m:m1" in k.boxes[salon]["gone"] and "m1" not in k.movies, (k.boxes[salon], k.movies)
+
+    # 5. only one box is read when asked (after playback stops on it)
+    on.add(pc)
+    reads.clear()
+    await k.async_sync([pc])
+    assert reads == [pc], reads
+    assert "m1" not in k.movies  # the PC's resume point (5 Dec) is older than the « gone » mark
+
+    # 6. changed from the Médiathèque: applied on every box that is on, and wins over boxes that are off
+    clock["now"] = dt.datetime(2026, 12, 16, 9, 0)
+    nodes["m2"]["path"] = "Films/Avatar (2009)"
+    on.discard(pc)
+    await k.async_set("m2", None, "unwatched")
+    assert "m2" not in k.movies and k.manual["m:m2"]["w"] == 0, k.movies
+    assert scheduled[-1] == (5, [salon]), scheduled
+    await k.async_sync()
+    assert "m2" not in k.movies  # the PC (off) still remembers it watched in November: older
+    await k.async_set("m2", None, "watched")
+    assert k.movies["m2"]["w"] == 1
+
+    # 7. playback stops on a box -> that box is read first
+    k2 = kodisync.KodiStatus(h, lib2, lambda: None)
+    sched2 = []
+    k2._schedule = lambda delay, players=None: sched2.append((delay, players))
+    captured = {}
+    h.bus = types.SimpleNamespace(async_listen=lambda ev, cb: captured.setdefault("cb", cb) and (lambda: None) or (lambda: None))
+    kodisync.async_call_later = lambda *a: (lambda: None)
+    k2.async_setup_triggers()
+    old = types.SimpleNamespace(state="playing")
+    new = types.SimpleNamespace(state="idle")
+    captured["cb"](types.SimpleNamespace(data={"entity_id": pc, "old_state": old, "new_state": new}))
+    assert sched2[-1] == (kodisync.AFTER_STOP_DELAY, [pc]), sched2
+    k2.async_library_changed(amis)
+    assert sched2[-1] == (kodisync.AFTER_CHANGE_DELAY, [amis]), sched2
+
+    # 8. calls to _schedule add up until the timer runs
+    k3 = kodisync.KodiStatus(h, lib2, lambda: None)
+    timers = []
+    kodisync.async_call_later = lambda hass, delay, fn: timers.append(fn) or (lambda: None)
+    k3._schedule(20, [pc])
+    k3._schedule(3, [amis])
+    assert k3._pending_players == {pc, amis}
+    k3._schedule(30)
+    assert k3._pending_players is None  # every box
+
+    # 9. stored data of 1.12.3 (one status, read from one box) is taken over
+    k4 = kodisync.KodiStatus(h, lib2, lambda: None)
+    k4._store.data = {"movies": {"m1": {"w": 1, "l": "2026-11-01 20:00:00"}}, "episodes": {},
+                      "updated": "2026-11-02T10:00:00", "source": salon}
+    await k4.async_load()
+    assert k4.boxes[salon]["movies"]["m1"]["w"] == 1 and k4.movies["m1"]["w"] == 1, k4.boxes
+
+    # 9b. library not loaded yet: no reading (it would mark everything « gone »)
+    empty = types.SimpleNamespace(**{**vars(lib2), "nodes": {}})
+    k5 = kodisync.KodiStatus(h, empty, lambda: None)
+    reads.clear()
+    assert not await k5.async_sync() and reads == []
+
+    # 9c. the box that reports a change is found by its address
+    assert kodisync._same_ip("192.168.5.31", "::ffff:192.168.5.31")
+    assert not kodisync._same_ip("192.168.5.31", "192.168.5.32")
+    assert not kodisync._same_ip("kodi-salon.local", "192.168.5.31")
+
+    # 10. merge rule on its own
+    m = kodisync.merge_entries
+    assert m([{"w": 1, "l": "2026-01-01 10:00:00"}, {"w": 0, "p": 5, "t": 9, "l": "2026-02-01 10:00:00"}])["p"] == 5
+    assert m([{"w": 1, "l": "2026-03-01 10:00:00"}, {"w": 0, "l": "2026-02-01 10:00:00"}])["w"] == 1
+    assert m([{"w": 1, "l": "2026-01-01 10:00:00"}, {"w": 0, "l": "2026-02-01 10:00:00"}]) is None
+    assert m([{"w": 1}, {"w": 0, "p": 3, "t": 9, "l": "2026-01-01 00:00:00"}])["p"] == 3  # no date = oldest
+    print("multi-box OK")
+
+
 asyncio.run(main())

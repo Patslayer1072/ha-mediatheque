@@ -92,7 +92,8 @@
 						<onclick condition="!String.IsEmpty(ListItem.Plot)">SetProperty(TextViewer_Header,$LOCALIZE[207],home)</onclick>
 						<onclick condition="!String.IsEmpty(ListItem.Plot)">SetProperty(TextViewer_Text,$ESCINFO[ListItem.Plot],home)</onclick>
 						<onclick condition="!String.IsEmpty(ListItem.Plot)">ActivateWindow(1102)</onclick>
-						<onup>50</onup>
+						<onup condition="String.IsEmpty(ListItem.Property(mediatheque_id))">50</onup>
+						<onup condition="!String.IsEmpty(ListItem.Property(mediatheque_id))">5050</onup>
 						<onleft>4000</onleft>
 						<onright>4000</onright>
 						<ondown>5000</ondown>
@@ -117,7 +118,8 @@
 						<onclick condition="!String.IsEmpty(ListItem.Plot)">SetProperty(TextViewer_Header,$LOCALIZE[207],home)</onclick>
 						<onclick condition="!String.IsEmpty(ListItem.Plot)">SetProperty(TextViewer_Text,$ESCINFO[ListItem.Plot],home)</onclick>
 						<onclick condition="!String.IsEmpty(ListItem.Plot)">ActivateWindow(1102)</onclick>
-						<onup>50</onup>
+						<onup condition="String.IsEmpty(ListItem.Property(mediatheque_id))">50</onup>
+						<onup condition="!String.IsEmpty(ListItem.Property(mediatheque_id))">5050</onup>
 						<onleft>4000</onleft>
 						<onright>4000</onright>
 						<ondown>5000</ondown>
@@ -150,7 +152,8 @@
 					<height>377</height>
 					<itemgap>-8</itemgap>
 					<ondown>5000</ondown>
-					<onup>50</onup>
+					<onup condition="String.IsEmpty(ListItem.Property(mediatheque_id))">50</onup>
+					<onup condition="!String.IsEmpty(ListItem.Property(mediatheque_id))">5050</onup>
 					<onright>140</onright>
 					<onleft>140</onleft>
 					<include content="InfoDialogMetadata">
@@ -163,10 +166,12 @@
 						<param name="control_id" value="147" />
 						<param name="label" value="$INFO[ListItem.Director,[COLOR button_focus]$LOCALIZE[20339]: [/COLOR]]" />
 						<param name="altlabel" value="$INFO[ListItem.Director,$LOCALIZE[20339]: ]" />
-						<param name="onclick_condition" value="System.AddonIsEnabled(script.embuary.info)" />
+						<param name="onclick_condition" value="System.AddonIsEnabled(script.embuary.info) + String.IsEmpty(ListItem.Property(mediatheque_id))" />
 						<param name="onclick" value="RunScript(script.embuary.info,call=person,query='$ESCINFO[ListItem.Director]')" />
-						<param name="altclick_condition" value="System.AddonIsEnabled(script.embuary.info)" />
+						<param name="altclick_condition" value="System.AddonIsEnabled(script.embuary.info) + String.IsEmpty(ListItem.Property(mediatheque_id))" />
 						<param name="altclick" value="RunScript(script.embuary.info,call=person,query='$ESCINFO[ListItem.Director]')" />
+						<param name="onclick2_condition" value="!String.IsEmpty(ListItem.Property(mediatheque_id))" />
+						<param name="onclick2" value="RunPlugin(plugin://plugin.video.mediatheque/?mode=person&amp;role=director&amp;id=$INFO[ListItem.Property(mediatheque_id)])" />
 						<param name="visible" value="!String.IsEmpty(ListItem.Director)" />
 					</include>
 					<include content="InfoDialogMetadata">
@@ -310,6 +315,226 @@
 					<onleft>50</onleft>
 					<onright>50</onright>
 					<ondown>140</ondown>
+					<visible>String.IsEmpty(ListItem.Property(mediatheque_id))</visible>
+					<scrolltime>200</scrolltime>
+					<orientation>horizontal</orientation>
+					<itemlayout height="317" width="245" condition="!Container.Content(Sets)">
+						<control type="group">
+							<top>10</top>
+							<control type="image">
+								<top>0</top>
+								<width>264</width>
+								<height>317</height>
+								<texture>DefaultActorSolid.png</texture>
+								<aspectratio aligny="center">scale</aspectratio>
+								<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
+								<bordersize>20</bordersize>
+							</control>
+							<control type="image">
+								<top>20</top>
+								<left>20</left>
+								<width>224</width>
+								<height>277</height>
+								<texture background="true">$INFO[ListItem.Thumb]</texture>
+								<aspectratio aligny="center">scale</aspectratio>
+							</control>
+							<control type="image">
+								<left>20</left>
+								<width>224</width>
+								<height>80</height>
+								<bottom>10</bottom>
+								<texture>overlays/overlayfade.png</texture>
+								<animation effect="fade" start="100" end="80" time="0" condition="true">Conditional</animation>
+							</control>
+							<control type="label">
+								<left>25</left>
+								<width>214</width>
+								<height>67</height>
+								<top>218</top>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font12</font>
+								<label>$INFO[ListItem.Label]</label>
+							</control>
+							<control type="label">
+								<left>25</left>
+								<width>214</width>
+								<height>67</height>
+								<top>245</top>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font12</font>
+								<textcolor>grey</textcolor>
+								<label>$INFO[ListItem.Label2]</label>
+							</control>
+						</control>
+					</itemlayout>
+					<focusedlayout height="317" width="245" condition="!Container.Content(Sets)">
+						<control type="group">
+							<left>0</left>
+							<top>10</top>
+							<control type="image">
+								<top>0</top>
+								<width>264</width>
+								<height>317</height>
+								<texture>DefaultActorSolid.png</texture>
+								<aspectratio aligny="center">scale</aspectratio>
+								<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
+								<bordersize>20</bordersize>
+							</control>
+							<control type="image">
+								<top>20</top>
+								<left>20</left>
+								<width>224</width>
+								<height>277</height>
+								<texture background="true">$INFO[ListItem.Thumb]</texture>
+								<aspectratio aligny="center">scale</aspectratio>
+							</control>
+							<control type="image">
+								<left>20</left>
+								<width>224</width>
+								<height>80</height>
+								<bottom>10</bottom>
+								<texture>overlays/overlayfade.png</texture>
+								<animation effect="fade" start="100" end="80" time="0" condition="true">Conditional</animation>
+							</control>
+							<control type="label">
+								<left>25</left>
+								<width>214</width>
+								<height>67</height>
+								<top>218</top>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font12</font>
+								<scroll>true</scroll>
+								<label>$INFO[ListItem.Label]</label>
+							</control>
+							<control type="label">
+								<left>25</left>
+								<width>214</width>
+								<height>67</height>
+								<top>245</top>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font12</font>
+								<textcolor>grey</textcolor>
+								<scroll>true</scroll>
+								<label>$INFO[ListItem.Label2]</label>
+							</control>
+							<control type="image">
+								<left>16</left>
+								<top>16</top>
+								<width>232</width>
+								<height>285</height>
+								<texture border="8" colordiffuse="button_focus">buttons/thumbnail_focused.png</texture>
+							</control>
+						</control>
+					</focusedlayout>
+					<itemlayout height="319" width="205" condition="Container.Content(Sets)">
+						<control type="group">
+							<left>0</left>
+							<top>10</top>
+							<control type="image">
+								<top>0</top>
+								<width>226</width>
+								<height>319</height>
+								<texture>DefaultMovies.png</texture>
+								<aspectratio aligny="center">scale</aspectratio>
+								<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
+								<bordersize>20</bordersize>
+							</control>
+							<control type="image">
+								<top>20</top>
+								<left>20</left>
+								<width>186</width>
+								<height>279</height>
+								<texture background="true">$INFO[ListItem.Art(poster)]</texture>
+								<aspectratio aligny="center">scale</aspectratio>
+							</control>
+							<control type="image">
+								<left>20</left>
+								<width>186</width>
+								<height>180</height>
+								<bottom>10</bottom>
+								<texture>overlays/overlayfade.png</texture>
+								<animation effect="fade" start="100" end="80" time="0" condition="true">Conditional</animation>
+								<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+							</control>
+							<control type="textbox">
+								<left>25</left>
+								<width>166</width>
+								<height>84</height>
+								<top>210</top>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font23_narrow</font>
+								<label>$INFO[ListItem.Label]</label>
+								<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+							</control>
+						</control>
+					</itemlayout>
+					<focusedlayout height="319" width="205" condition="Container.Content(Sets)">
+						<control type="group">
+							<left>0</left>
+							<top>10</top>
+							<control type="image">
+								<top>0</top>
+								<width>226</width>
+								<height>319</height>
+								<texture>DefaultMovies.png</texture>
+								<aspectratio aligny="center">scale</aspectratio>
+								<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
+								<bordersize>20</bordersize>
+							</control>
+							<control type="image">
+								<top>20</top>
+								<left>20</left>
+								<width>186</width>
+								<height>279</height>
+								<texture background="true">$INFO[ListItem.Art(poster)]</texture>
+								<aspectratio aligny="center">scale</aspectratio>
+							</control>
+							<control type="image">
+								<left>20</left>
+								<width>186</width>
+								<height>180</height>
+								<bottom>10</bottom>
+								<texture>overlays/overlayfade.png</texture>
+								<animation effect="fade" start="100" end="80" time="0" condition="true">Conditional</animation>
+								<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+							</control>
+							<control type="textbox">
+								<left>25</left>
+								<width>166</width>
+								<height>84</height>
+								<top>210</top>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font23_narrow</font>
+								<label>$INFO[ListItem.Label]</label>
+								<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+							</control>
+							<control type="image">
+								<left>16</left>
+								<top>16</top>
+								<width>194</width>
+								<height>287</height>
+								<texture border="8" colordiffuse="button_focus">buttons/thumbnail_focused.png</texture>
+							</control>
+						</control>
+					</focusedlayout>
+				</control>
+				<!-- Médiathèque items: the same cast, listed by the add-on; a click opens the person's films -->
+				<control type="panel" id="5050">
+					<top>158</top>
+					<width>1235</width>
+					<height>370</height>
+					<onleft>5050</onleft>
+					<onright>5050</onright>
+					<ondown>140</ondown>
+					<visible>!String.IsEmpty(ListItem.Property(mediatheque_id))</visible>
+					<onclick>RunPlugin($INFO[ListItem.FileNameAndPath])</onclick>
+					<content target="videos">plugin://plugin.video.mediatheque/?mode=cast&amp;id=$INFO[ListItem.Property(mediatheque_id)]</content>
 					<scrolltime>200</scrolltime>
 					<orientation>horizontal</orientation>
 					<itemlayout height="317" width="245" condition="!Container.Content(Sets)">

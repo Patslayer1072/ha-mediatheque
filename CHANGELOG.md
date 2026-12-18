@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.12.4 – 2026-12
+- Watched status from every Kodi box: each box that is on is read (each has its own Kodi
+  library), and the last answer of a box that is off is kept. For each film or episode, the
+  most recent state wins (Kodi's « last played » date): watched, in progress, or no longer
+  watched. A film marked « not watched » or « reset » from the Médiathèque is applied on every
+  box that is on and wins over older data from the boxes that are off.
+- After playback stops on a box, that box is read first (20 s later), without waiting for the
+  others. A box running the Kodi add-on 1.5.1 also reports changes to its library (a film
+  marked as watched without playing it), and is read again a few seconds later; the periodic
+  reading every 15 minutes stays.
+- New API endpoint `POST /api/mediatheque/kodi/library_changed` (box key).
+- Bundled Kodi add-ons: plugin 1.5.1 and skin 1.3.1. In Kodi's own info screen of a Médiathèque
+  film or show, clicking an actor or the director opens their films in the Médiathèque.
+- Kodi calls still go only through `kodi.call_method`, in pages of 100 items.
+
 ## 1.12.3 – 2026-12
 - Kodi calls go only through the Kodi integration's public `kodi.call_method` action (the
   integration's internal client is no longer used). The watched-status sync reads the Kodi

@@ -138,6 +138,10 @@ class HA(object):
     def watchlists(self):
         return self.get("/watchlist")
 
+    def library_changed(self):
+        """Tell Home Assistant that this box's Kodi library changed (watched status)."""
+        return self.post("/library_changed", {})
+
     def watchlist_set(self, item_id, add, user_id=None):
         body = {"item_id": item_id, "add": bool(add)}
         if user_id:

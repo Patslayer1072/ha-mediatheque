@@ -3,20 +3,25 @@
 
 Sets Window(Home).Property(mediatheque.refresh) after playback stops, when
 Kodi's video library changes, and every 30 minutes (new media in Home
-Assistant); also keeps the properties of the « Médiathèque » skin up to date. Widgets add  &reload=$INFO[Window(Home).Property(mediatheque.refresh)]
+Assistant); also keeps the properties of the « Médiathèque » skin up to date.
+When Kodi's video library changes (a film marked as watched, a resume point
+saved…), Home Assistant is told so that it reads this box's watched status
+again without waiting for its next periodic reading. Widgets add  &reload=$INFO[Window(Home).Property(mediatheque.refresh)]
 to their path to follow it (see README).
 """
 import datetime
+import threading
 import time
 
 import xbmc
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import greetings, homeprops, upnext
+from resources.lib import greetings, haapi, homeprops, upnext
 
 PERIOD = 30 * 60
 WARM = 15  # seconds during which every home row is shown so that it loads
+NOTIFY_DELAY = 5  # seconds: several library changes in a row are sent once
 
 
 def bump():
@@ -37,10 +42,26 @@ class Player(xbmc.Player):
         bump()
 
 
+def notify_ha():
+    """Send « library changed » to Home Assistant (in the background, never blocks)."""
+    def run():
+        try:
+            ha = haapi.from_settings(timeout=5)
+            if ha.configured:
+                ha.library_changed()
+        except Exception as err:  # noqa: BLE001 - Home Assistant may be away
+            xbmc.log("[plugin.video.mediatheque] library_changed: %s" % err, xbmc.LOGDEBUG)
+    threading.Thread(target=run, daemon=True).start()
+
+
 class Monitor(xbmc.Monitor):
+    changed = 0.0  # when the video library last changed, not yet sent to Home Assistant
+
     def onNotification(self, sender, method, data):  # noqa: N802
         if method in ("VideoLibrary.OnUpdate", "VideoLibrary.OnScanFinished", "VideoLibrary.OnCleanFinished"):
             bump()
+        if method in ("VideoLibrary.OnUpdate", "VideoLibrary.OnRemove"):
+            self.changed = time.time()
 
     def onSettingsChanged(self):  # noqa: N802
         win = xbmcgui.Window(10000)
@@ -129,6 +150,9 @@ if __name__ == "__main__":
             home.clearProperty("mediatheque.warm")
         if monitor.waitForAbort(2):
             break
+        if monitor.changed and time.time() - monitor.changed >= NOTIFY_DELAY:
+            monitor.changed = 0.0
+            notify_ha()
         # retry every minute while Home Assistant does not answer, else every 30 minutes
         if time.time() - last >= (PERIOD if ok else 60):
             last = time.time()
