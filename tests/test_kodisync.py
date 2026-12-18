@@ -82,6 +82,15 @@ async def main():
     await k.async_set("s1", "e12", "reset")
     assert calls[-1] == ("VideoLibrary.SetEpisodeDetails", {"episodeid": 7, "resume": {"position": 0, "total": 0}}), calls[-1]
     assert "e12" not in k.episodes
+    # library queries are read in pages of PAGE_SIZE (small kodi_call_method_result events)
+    pages = []
+    async def paged(h, e, method, timeout=0, limits=None, **p):
+        pages.append(limits)
+        rows = [{"file": f"f{i}.mkv"} for i in range(250)][limits["start"]:limits["end"]]
+        return {"movies": rows, "limits": {"start": limits["start"], "end": limits["start"] + len(rows), "total": 250}}
+    kodisync.kodi_call = paged
+    got = await k._get_all("media_player.k", "VideoLibrary.GetMovies", "movies")
+    assert len(got) == 250 and [p["start"] for p in pages] == [0, 100, 200], pages
     print("summary keys", sorted(k.summary()))
     print("OK")
 asyncio.run(main())

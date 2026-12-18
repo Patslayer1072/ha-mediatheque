@@ -27,6 +27,7 @@ _LOGGER = logging.getLogger(__name__)
 SYNC_INTERVAL = timedelta(minutes=15)
 AFTER_STOP_DELAY = 20  # seconds after playback stops (Kodi saves its bookmark)
 LIB_TIMEOUT = 90
+PAGE_SIZE = 100  # items per library query
 
 WATCHED_FILTER = {
     "or": [
@@ -104,6 +105,29 @@ class KodiStatus:
                 return entity_id
         return None
 
+    async def _get_all(self, player: str, method: str, key: str) -> list[dict]:
+        """Watched/started items of a library query, read page by page.
+
+        Each answer comes back as a ``kodi_call_method_result`` event; small
+        pages keep those events (stored by the recorder) small.
+        """
+        items: list[dict] = []
+        while True:
+            result = await kodi_call(
+                self.hass,
+                player,
+                method,
+                timeout=LIB_TIMEOUT,
+                filter=WATCHED_FILTER,
+                properties=["file", "playcount", "resume", "lastplayed"],
+                limits={"start": len(items), "end": len(items) + PAGE_SIZE},
+            )
+            page = (result or {}).get(key) or []
+            items.extend(page)
+            total = ((result or {}).get("limits") or {}).get("total")
+            if len(page) < PAGE_SIZE or total is None or len(items) >= total:
+                return items
+
     async def async_sync(self) -> bool:
         """Read the status from Kodi. Returns False if no box was reachable."""
         if self._syncing:
@@ -114,31 +138,15 @@ class KodiStatus:
             return False
         self._syncing = True
         try:
-            movies = await kodi_call(
-                self.hass,
-                player,
-                "VideoLibrary.GetMovies",
-                timeout=LIB_TIMEOUT,
-                filter=WATCHED_FILTER,
-                properties=["file", "playcount", "resume", "lastplayed"],
-            )
-            episodes = await kodi_call(
-                self.hass,
-                player,
-                "VideoLibrary.GetEpisodes",
-                timeout=LIB_TIMEOUT,
-                filter=WATCHED_FILTER,
-                properties=["file", "playcount", "resume", "lastplayed"],
-            )
+            movies = await self._get_all(player, "VideoLibrary.GetMovies", "movies")
+            episodes = await self._get_all(player, "VideoLibrary.GetEpisodes", "episodes")
         except PlayError as err:
             _LOGGER.warning("Watched status not refreshed from %s: %s", player, err)
             return False
         finally:
             self._syncing = False
 
-        new_movies, new_episodes = self._match(
-            (movies or {}).get("movies") or [], (episodes or {}).get("episodes") or []
-        )
+        new_movies, new_episodes = self._match(movies, episodes)
         changed = new_movies != self.movies or new_episodes != self.episodes
         self.movies, self.episodes = new_movies, new_episodes
         self.updated = dt_util.utcnow().isoformat()
