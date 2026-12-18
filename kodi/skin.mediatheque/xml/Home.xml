@@ -442,7 +442,8 @@
 					<control type="group" id="56000">
 						<width>1920</width>
 						<height>400</height>
-						<visible>Integer.IsGreater(Container(5600).NumItems,0)</visible>
+						<!-- a hidden list never loads: shown while it loads (and during mediatheque.warm) -->
+						<visible>Integer.IsGreater(Container(5600).NumItems,0) | Container(5600).IsUpdating | !String.IsEmpty(Window(Home).Property(mediatheque.warm))</visible>
 						<include content="MT_TileRowStart">
 							<param name="header" value="Favoris"/>
 						</include>

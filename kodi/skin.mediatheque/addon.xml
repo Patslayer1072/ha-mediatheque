@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.mediatheque" version="1.3.1" name="Médiathèque" provider-name="Patslayer1072 (d'après Estuary de phil65)">
+<addon id="skin.mediatheque" version="1.3.2" name="Médiathèque" provider-name="Patslayer1072 (d'après Estuary de phil65)">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -26,7 +26,8 @@
 		<description lang="fr_FR">Skin sombre aux couleurs de Home Assistant, dérivé d'Estuary : accueil avec les rangées de la Médiathèque (Continuer, À voir, nouveautés par catégorie, au hasard, sagas), affiches arrondies, badges 4K/HDR, pastille « vu » et barre de reprise. Nécessite l'extension plugin.video.mediatheque 1.4.1.</description>
 		<description lang="en_GB">Dark skin in Home Assistant colours, based on Estuary: home screen with the Médiathèque rows, rounded posters, 4K/HDR badges, watched and resume marks. Needs plugin.video.mediatheque 1.1.0.</description>
 		<disclaimer lang="fr_FR">Dérivé d'Estuary (Team Kodi), sous les mêmes licences.</disclaimer>
-		<news>1.3.1 : fiche Kodi classique d'un film ou d'une série de la Médiathèque : un clic sur un acteur ou sur le réalisateur ouvre ses films. Nécessite l'extension 1.5.1.
+		<news>1.3.2 : la rangée Favoris de l'accueil s'affiche dès le démarrage. Avec l'extension 1.5.2.
+1.3.1 : fiche Kodi classique d'un film ou d'une série de la Médiathèque : un clic sur un acteur ou sur le réalisateur ouvre ses films. Nécessite l'extension 1.5.1.
 1.3.0 : phrase d'accueil (citations, trucs rigolos) sous le bonjour. Nécessite l'extension 1.5.0.
 1.2.3 : rangées de l'accueil chargées dès le démarrage (avec l'extension 1.4.2).
 1.2.2 : les rangées « À voir » montrent toute la liste (plus de limite à 60).

@@ -67,7 +67,7 @@ async def main():
         if method == "VideoLibrary.GetMovies": return {"movies": [{"movieid": 42, "file": "x/Inception (2010).mkv"}]}
         if method == "VideoLibrary.GetEpisodes": return {"episodes": [{"episodeid": 7, "file": "x/Dark S01E02.mkv"}]}
         return "OK"
-    kodisync.kodi_call = set_call; player.kodi_call = set_call
+    kodisync.kodi_call = set_call; player.kodi_call = set_call; kodisync.kodi_send = set_call
     nodes["m1"]["path"] = "Films/Inception (2010)"; nodes["s1"]["path"] = "Séries/Dark"
     k.movies = {"m1": {"w": 0, "p": 600, "t": 7000, "l": "2026-11-23 21:00:00"}}
     k._schedule = lambda *a, **kw: None
@@ -130,6 +130,7 @@ async def multi_box():
         return "OK"
 
     kodisync.kodi_call = call
+    kodisync.kodi_send = call
     player.kodi_call = call
     states = types.SimpleNamespace(get=lambda e: types.SimpleNamespace(state="idle" if e in on else "off"))
     h = types.SimpleNamespace(states=states)

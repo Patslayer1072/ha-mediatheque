@@ -168,6 +168,31 @@ async def kodi_call(
     return data.get("result")
 
 
+async def kodi_send(
+    hass: HomeAssistant, entity_id: str, method: str, timeout: float = CALL_TIMEOUT, **params: Any
+) -> None:
+    """Call a Kodi JSON-RPC method that only answers « OK » (VideoLibrary.Set…).
+
+    The Kodi integration fires ``kodi_call_method_result`` only for answers
+    that are objects: for « OK » there is no event to wait for. The action
+    itself returns once Kodi has answered.
+    """
+    try:
+        await asyncio.wait_for(
+            hass.services.async_call(
+                "kodi",
+                "call_method",
+                {"entity_id": entity_id, "method": method, **params},
+                blocking=True,
+            ),
+            timeout,
+        )
+    except TimeoutError as err:
+        raise PlayError(L(f"Kodi ne répond pas ({method})", f"Kodi is not responding ({method})")) from err
+    except Exception as err:  # noqa: BLE001 - the Kodi integration's own errors
+        raise PlayError(L(f"Kodi a refusé {method} : {err}", f"Kodi refused {method}: {err}")) from err
+
+
 async def _wait_ready(hass: HomeAssistant, entity_id: str, timeout: int) -> bool:
     def ready() -> bool:
         state = hass.states.get(entity_id)

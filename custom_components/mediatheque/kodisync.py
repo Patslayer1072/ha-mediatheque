@@ -30,7 +30,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
-from .player import NOT_READY, PlayError, find_in_kodi, kodi_call
+from .player import NOT_READY, PlayError, find_in_kodi, kodi_call, kodi_send
 from .i18n import L
 
 _LOGGER = logging.getLogger(__name__)
@@ -408,9 +408,9 @@ class KodiStatus:
             try:
                 kind, kodi_id = await find_in_kodi(self.hass, player, node, episode_id)
                 if kind == "movie":
-                    await kodi_call(self.hass, player, "VideoLibrary.SetMovieDetails", movieid=kodi_id, **params)
+                    await kodi_send(self.hass, player, "VideoLibrary.SetMovieDetails", movieid=kodi_id, **params)
                 else:
-                    await kodi_call(self.hass, player, "VideoLibrary.SetEpisodeDetails", episodeid=kodi_id, **params)
+                    await kodi_send(self.hass, player, "VideoLibrary.SetEpisodeDetails", episodeid=kodi_id, **params)
                 done.append(player)
             except PlayError as err:
                 _LOGGER.info("%s: %s not applied on %s: %s", node["title"], action, player, err)
@@ -595,6 +595,7 @@ class KodiStatus:
     @callback
     def async_library_changed(self, player: str | None) -> None:
         """A box reports a change in its library (e.g. marked as watched without playing)."""
+        _LOGGER.debug("Library changed on %s: read again in %s s", player or "an unknown box", AFTER_CHANGE_DELAY)
         self._schedule(AFTER_CHANGE_DELAY, [player] if player else None)
 
     async def async_flush(self) -> None:

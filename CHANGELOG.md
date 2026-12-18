@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.12.5 – 2026-12
+- Fix: « watched », « not watched » and « reset » from the Médiathèque failed with « Kodi is not
+  responding (VideoLibrary.SetMovieDetails) » since 1.12.3. Kodi answers these calls with a plain
+  « OK », for which the Kodi integration fires no `kodi_call_method_result` event; they now wait
+  for the `kodi.call_method` action itself (`kodi_send`).
+- Debug log of the `library_changed` signal (which box, which media player).
+- Bundled Kodi add-ons: plugin 1.5.2 and skin 1.3.2.
+  - Clicking an actor or a director in the Médiathèque fiche opened nothing (Kodi refuses to
+    open a window while the fiche is closing, or while the add-on runs behind its own dialog):
+    the list is now opened by the add-on's service as soon as nothing is in the way.
+  - The « Favoris » row of the home screen shows at startup (a hidden list never loads).
+  - The add-on writes the library changes it reports to Home Assistant in Kodi's log.
+
 ## 1.12.4 – 2026-12
 - Watched status from every Kodi box: each box that is on is read (each has its own Kodi
   library), and the last answer of a box that is off is kept. For each film or episode, the
