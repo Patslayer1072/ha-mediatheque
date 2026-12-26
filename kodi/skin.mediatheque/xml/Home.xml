@@ -24,7 +24,7 @@
 			<aspectratio aligny="top">scale</aspectratio>
 			<fadetime>400</fadetime>
 			<texture background="true">$VAR[MT_FanartVar]</texture>
-			<visible>ControlGroup(2000).HasFocus + !Player.HasVideo</visible>
+			<visible>ControlGroup(2000).HasFocus + !Player.HasVideo + !Skin.HasSetting(mt_light)</visible>
 			<animation effect="fade" start="0" end="100" time="300">Visible</animation>
 			<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
 		</control>

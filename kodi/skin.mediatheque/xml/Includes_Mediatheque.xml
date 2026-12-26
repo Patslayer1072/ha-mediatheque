@@ -114,16 +114,22 @@
 				<control type="group">
 					<width>204</width>
 					<height>306</height>
-					<animation effect="zoom" start="100" end="107" center="102,153" time="180" tween="sine" easing="out" condition="$PARAM[focused] + Control.HasFocus($PARAM[list_id])">Conditional</animation>
+					<animation effect="zoom" start="100" end="107" center="102,153" time="180" tween="sine" easing="out" condition="$PARAM[focused] + Control.HasFocus($PARAM[list_id]) + !Skin.HasSetting(mt_light)">Conditional</animation>
 					<control type="image">
 						<left>-18</left>
 						<top>-12</top>
 						<width>240</width>
 						<height>340</height>
 						<texture border="24">mediatheque/shadow.png</texture>
+						<visible>!Skin.HasSetting(mt_light)</visible>
 					</control>
 					<control type="image">
 						<texture diffuse="mediatheque/mask_poster.png">mediatheque/poster_ph.png</texture>
+						<visible>!Skin.HasSetting(mt_light)</visible>
+					</control>
+					<control type="image">
+						<texture>mediatheque/poster_ph.png</texture>
+						<visible>Skin.HasSetting(mt_light)</visible>
 					</control>
 					<control type="textbox">
 						<left>14</left>
@@ -141,6 +147,13 @@
 						<texture diffuse="mediatheque/mask_poster.png" background="true">$VAR[MT_PosterVar]</texture>
 						<aspectratio>scale</aspectratio>
 						<fadetime>200</fadetime>
+						<visible>!Skin.HasSetting(mt_light)</visible>
+					</control>
+					<!-- mode léger : sans masque arrondi ni fondu (box peu puissantes) -->
+					<control type="image">
+						<texture background="true">$VAR[MT_PosterVar]</texture>
+						<aspectratio>scale</aspectratio>
+						<visible>Skin.HasSetting(mt_light)</visible>
 					</control>
 					<!-- vu -->
 					<control type="image">
@@ -318,7 +331,7 @@
 				<top>18</top>
 				<width>260</width>
 				<height>290</height>
-				<animation effect="zoom" start="100" end="106" center="130,145" time="180" tween="sine" easing="out" condition="$PARAM[focused] + Control.HasFocus($PARAM[list_id])">Conditional</animation>
+				<animation effect="zoom" start="100" end="106" center="130,145" time="180" tween="sine" easing="out" condition="$PARAM[focused] + Control.HasFocus($PARAM[list_id]) + !Skin.HasSetting(mt_light)">Conditional</animation>
 				<control type="image">
 					<left>-18</left>
 					<top>-12</top>

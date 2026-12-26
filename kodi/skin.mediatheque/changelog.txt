@@ -1,3 +1,6 @@
+[B]1.3.3[/B]
+- Mode léger (Paramètres du skin) pour les box peu puissantes comme la Vero 4K : sans fond du titre sélectionné, sans zoom, ombre ni coins arrondis des affiches.
+
 [B]1.3.0[/B]
 - Accueil : phrase du jour (citation ou truc rigolo) avec l'extension 1.5.0.
 

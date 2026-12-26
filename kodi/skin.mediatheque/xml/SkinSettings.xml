@@ -164,6 +164,12 @@
 					<selected>!Skin.HasSetting(mt_hide_sagas)</selected>
 					<onclick>Skin.ToggleSetting(mt_hide_sagas)</onclick>
 				</control>
+				<control type="radiobutton" id="614">
+					<label>Mode léger (box peu puissantes : sans fond animé ni effets)</label>
+					<include>DefaultSettingButton</include>
+					<selected>Skin.HasSetting(mt_light)</selected>
+					<onclick>Skin.ToggleSetting(mt_light)</onclick>
+				</control>
 				<control type="button" id="613">
 					<label>Réglages de l'extension Médiathèque…</label>
 					<include>DefaultSettingButton</include>
