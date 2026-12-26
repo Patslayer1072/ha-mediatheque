@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.6 – 2026-12
+- Bundled skin 1.3.3: « light mode » (skin settings) for low-power boxes such as the Vero 4K:
+  no background of the selected title, no zoom, shadow or rounded corners on the posters.
+
 ## 1.12.5 – 2026-12
 - Fix: « watched », « not watched » and « reset » from the Médiathèque failed with « Kodi is not
   responding (VideoLibrary.SetMovieDetails) » since 1.12.3. Kodi answers these calls with a plain
